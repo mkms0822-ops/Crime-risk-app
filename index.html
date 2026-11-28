@@ -258,6 +258,14 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
 .goods>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.4}
 .goods b{color:var(--accent)}
 .goods small{color:var(--ink2);font-size:.8rem}
+.tbtns2{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.tbtns2 a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.tbtns2 .btn[hidden]{display:none}
+#ttsNo:not([hidden])~.tbtns2,#ttsInApp:not([hidden])~.tbtns2{display:flex}
+.tbtns2{display:none}
+.ttest{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.7rem}
+#ttsHelp ol{padding-left:1.3rem;margin:.3rem 0}
+#ttsHelp li{margin:.3rem 0}
 
 </style>
 </head>
@@ -413,7 +421,9 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
 <div class="sheet" id="tts" role="dialog" aria-modal="true" aria-labelledby="ttsT" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sh-h"><h2 id="ttsT">🔊 読み上げ</h2><button class="tbtn" id="ttsX" type="button" aria-label="読み上げの設定を閉じる"><span aria-hidden="true">✕</span><span class="t">閉じる</span></button></div>
-  <p class="note" id="ttsNo" hidden>この端末・ブラウザは読み上げに対応していません。最新のChrome・Safari・Edgeでお試しください。</p>
+  <div class="note" id="ttsNo" hidden><b>この画面（ブラウザ）では読み上げが使えません。</b><br>LINE・X・Instagram・noteなどのアプリの中で開いたページや、アプリ内の表示では、読み上げの機能がないことがあります。<b>Chrome（Androidの場合）またはSafari（iPhoneの場合）で開き直してください。</b>ホーム画面に追加したアプリからも使えます。</div>
+  <div class="note" id="ttsInApp" hidden>アプリの中のブラウザで開いています。声が出ない場合は、Chrome（またはSafari）で開き直してください。</div>
+  <div class="tbtns2"><a class="btn primary" id="ttsChrome" hidden href="#">Chromeで開く</a><button type="button" class="btn" id="ttsCopy">URLをコピー</button></div>
   <fieldset class="tf"><legend>① 読む範囲</legend>
     <div class="opts" id="ttsScope">
       <button type="button" class="opt" data-sc="sum" aria-pressed="true"><b>⏱ いまのリスク</b><small>危険度と注意する犯罪の要点</small></button>
@@ -442,6 +452,16 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
   <div class="tctl">
     <button type="button" class="bigbtn" id="ttsPlay"><span aria-hidden="true">▶</span> 読み上げる</button>
   </div>
+  <div class="ttest" id="ttsTestW"><button type="button" class="btn" id="ttsTest">🔈 声のテスト</button><span id="ttsTestR" class="small" role="status"></span></div>
+  <details class="vsel" id="ttsHelp"><summary>声が出ないとき</summary>
+    <ol class="small">
+      <li>端末の<b>音量</b>（メディアの音量）を上げ、マナーモードでも音が出るか確認する</li>
+      <li><b>Chrome</b>（iPhoneは<b>Safari</b>）で開く。LINEやnoteなどのアプリ内ブラウザでは読み上げできないことがあります</li>
+      <li>Androidの場合：「設定」→「システム」→「言語と入力」→「テキスト読み上げの出力」で、<b>Googleの音声サービス</b>を選び、<b>日本語の音声データ</b>をインストールする（機種によって項目名が異なります）</li>
+      <li>「声の種類をくわしく選ぶ」で、別の声を選んでみる</li>
+      <li>ページを一度閉じて開き直す</li>
+    </ol>
+  </details>
 </div>
 <div class="player" id="player" hidden role="region" aria-label="読み上げ中">
   <span class="pl-t" id="plT">読み上げ中…</span>
@@ -702,7 +722,7 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceW
 function onl(){document.body.classList.toggle("offline",!navigator.onLine)}window.addEventListener("online",onl);window.addEventListener("offline",onl);onl();
 
 /* ===== 読み上げ ===== */
-var SY=window.speechSynthesis,TT={sc:gs("risk-tts-sc")||"sum",g:gs("risk-tts-g")||"f",rate:parseFloat(gs("risk-tts-r")||"1"),vname:gs("risk-tts-v")||""};
+var SY=("speechSynthesis" in window&&typeof window.SpeechSynthesisUtterance==="function")?window.speechSynthesis:null,TT={sc:gs("risk-tts-sc")||"sum",g:gs("risk-tts-g")||"f",rate:parseFloat(gs("risk-tts-r")||"1"),vname:gs("risk-tts-v")||""};
 if(["sum","meas","all","sel","tap"].indexOf(TT.sc)<0)TT.sc="sum";
 var Q=[],qi=0,playing=false,paused=false,curEl=null,lastSel="",tapArm=false,voices=[];
 var FEM=/female|女性|kyoko|o-ren|nanami|ayumi|haruka|sayaka|mizuki|shiori|aoi|mayu|nana|htm|jab/i,MAL=/\bmale\b|男性|otoya|hattori|keita|ichiro|daichi|naoki|takumi|kenji|jac|jad/i;
@@ -747,7 +767,7 @@ function summaryText(){
 function measItems(){
   var p=P(),lv=level(p,S.d,S.b),th=threats(p,S.d,S.b),it=[];
   it.push({el:null,t:p.nm+"の対策です。"+timeText().replace(/(\d+):(\d+)/,"$1時$2分")+"、危険度は"+LV[lv].t+"です。"});
-  th.forEach(function(x,i){var m=M[p.id][x.k];if(!m)return;it.push({el:null,t:(i===0?"いちばん注意する犯罪、":"")+CR[x.k].t+"。"+m.f});m.l.forEach(function(s,j){it.push({el:null,t:(j+1)+"。"+s.replace(/<[^>]+>/g,"")+"。"})})});
+  th.forEach(function(x,i){var m=M[p.id][x.k];if(!m)return;it.push({el:null,t:(i===0?"いちばん注意する犯罪、":"")+CR[x.k].t+"。"+m.f});m.l.forEach(function(s,j){it.push({el:null,t:(j+1)+"、"+s.replace(/<[^>]+>/g,"")+"。"})})});
   if(p.id==="house"||p.id==="mansion"){[HOMEBOX].forEach(function(b){it.push({el:null,t:b.replace(/<\/(li|p|h3)>/g,"。").replace(/<[^>]+>/g,"").replace(/。。/g,"。")})})}
   it.push({el:null,t:"いま危ないときは110番、火事や救急は119番、相談はシャープ9110へ。"});
   return it
@@ -774,28 +794,52 @@ function allItems(){
 }
 function build(items){Q=[];items.forEach(function(x){chunks(x.t).forEach(function(c){Q.push({el:x.el,t:c})})})}
 function mark(el){if(curEl&&curEl!==el)curEl.classList.remove("reading");curEl=el;if(el){el.classList.add("reading");var r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-80)el.scrollIntoView({block:"center",behavior:"smooth"})}}
+/* Androidなどで onend が来ない・cancel直後のspeakが無視される問題への対策 */
+var tok=0,tStart=0,heard=false,keep=[],wd=null,fails=0;
+function mkU(text){var u=new SpeechSynthesisUtterance(text),pv=pick();u.lang=((pv.v&&pv.v.lang)||"ja-JP").replace("_","-");if(pv.v)u.voice=pv.v;u.pitch=pv.pitch;u.rate=TT.rate;u.volume=1;keep.push(u);if(keep.length>4)keep.shift();return u}
+function advance(t){if(t!==tok||!playing||paused)return;qi++;speakNext()}
 function speakNext(){
   if(!playing||paused)return;
   if(qi>=Q.length){stop(true);return}
-  var it=Q[qi],u=new SpeechSynthesisUtterance(it.t),pv=pick();
-  u.lang="ja-JP";if(pv.v)u.voice=pv.v;u.pitch=pv.pitch;u.rate=TT.rate;
-  u.onend=function(){if(playing&&!paused&&Q[qi]===it){qi++;speakNext()}};
-  u.onerror=function(e){if(e.error==="interrupted"||e.error==="canceled")return;if(playing&&!paused){qi++;speakNext()}};
+  var it=Q[qi],u=mkU(it.t),my=++tok;
+  u.onstart=function(){if(my===tok){heard=true;fails=0}};
+  u.onend=function(){advance(my)};
+  u.onerror=function(e){if(e.error==="interrupted"||e.error==="canceled")return;if(e.error==="not-allowed"){stop(false);toast("読み上げが許可されませんでした。画面をタップしてからもう一度お試しください");return}advance(my)};
   mark(it.el);$("plT").textContent="読み上げ中 "+(qi+1)+"/"+Q.length;
+  tStart=Date.now();heard=false;
+  try{if(SY.paused)SY.resume()}catch(e){}
   SY.speak(u);
 }
+function watchdog(){
+  clearInterval(wd);
+  wd=setInterval(function(){
+    if(!playing){clearInterval(wd);return}
+    if(paused)return;
+    var el=Date.now()-tStart;
+    /* 話し終わったのに onend が来ない */
+    if(el>(heard?500:1500)&&!SY.speaking&&!SY.pending){
+      if(!heard){fails++;if(fails>=3){stop(false);showTrouble();return}}
+      advance(tok);
+    }
+  },600);
+}
+function showTrouble(){toast("音声が出ませんでした。端末の音量と、読み上げ用の音声データをご確認ください");openTts();$("ttsHelp").open=true}
 function start(items,label){
   if(!SY){toast("この端末は読み上げに対応していません");return}
-  SY.cancel();build(items);if(!Q.length){toast("読み上げる文章がありません");return}
-  qi=0;playing=true;paused=false;$("player").hidden=false;$("plPause").textContent="⏸";$("plPause").setAttribute("aria-label","一時停止");
-  $("live").textContent=label+"を読み上げます";speakNext();
+  build(items);if(!Q.length){toast("読み上げる文章がありません");return}
+  try{SY.cancel()}catch(e){}
+  qi=0;playing=true;paused=false;fails=0;$("player").hidden=false;$("plPause").textContent="⏸";$("plPause").setAttribute("aria-label","一時停止");
+  $("live").textContent=label+"を読み上げます";
+  /* 最初の1文はタップの直後に話し始める（Androidの制限対策）。cancel直後は少し待つ */
+  if(!SY.speaking&&!SY.pending)speakNext();else setTimeout(speakNext,180);
+  watchdog();
 }
 function stop(done){playing=false;paused=false;if(SY)SY.cancel();mark(null);$("player").hidden=true;if(done)toast("読み上げが終わりました")}
 $("plStop").onclick=function(){stop(false);toast("読み上げを止めました")};
 $("plPause").onclick=function(){
   if(!playing)return;
   if(!paused){paused=true;SY.cancel();this.textContent="▶";this.setAttribute("aria-label","続きを読む");$("plT").textContent="一時停止中 "+(qi+1)+"/"+Q.length}
-  else{paused=false;this.textContent="⏸";this.setAttribute("aria-label","一時停止");speakNext()}
+  else{paused=false;this.textContent="⏸";this.setAttribute("aria-label","一時停止");tok++;setTimeout(speakNext,150)}
 };
 function syncTtsUI(){
   document.querySelectorAll("#ttsScope .opt").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sc===TT.sc?"true":"false")});
@@ -810,7 +854,8 @@ document.querySelectorAll("#ttsRateP button").forEach(function(b){b.onclick=func
 $("ttsRate").oninput=function(){TT.rate=+this.value;ps("risk-tts-r",TT.rate);syncTtsUI()};
 $("ttsRate").onchange=function(){sample()};
 $("ttsVoice").onchange=function(){TT.vname=this.value;ps("risk-tts-v",TT.vname);if(TT.vname){var v=voices.filter(function(x){return x.name===TT.vname})[0];if(v&&gOf(v)!=="?"){TT.g=gOf(v);ps("risk-tts-g",TT.g)}}syncTtsUI();sample()};
-function sample(){if(!SY||playing)return;SY.cancel();var u=new SpeechSynthesisUtterance("この声と速さで読み上げます。"),pv=pick();u.lang="ja-JP";if(pv.v)u.voice=pv.v;u.pitch=pv.pitch;u.rate=TT.rate;SY.speak(u)}
+function sample(){if(!SY||playing)return;try{SY.cancel()}catch(e){}var u=mkU("この声と速さで読み上げます。");setTimeout(function(){try{if(SY.paused)SY.resume()}catch(e){}SY.speak(u)},120)}
+$("ttsTest").onclick=function(){if(!SY)return;try{SY.cancel()}catch(e){}var u=mkU("読み上げのテストです。この声が聞こえれば、正しく動いています。");u.onstart=function(){$("ttsTestR").textContent="✅ 声が出ています"};u.onerror=function(e){$("ttsTestR").textContent="⚠️ 読み上げできませんでした（"+e.error+"）"};$("ttsTestR").textContent="再生しています…";SY.speak(u);setTimeout(function(){if($("ttsTestR").textContent.indexOf("再生")===0){$("ttsTestR").textContent="⚠️ 声が出ていないようです。下の「声が出ないとき」をご覧ください";$("ttsHelp").open=true}},3500)};
 /* 選んだ文字を覚えておく（ボタンを押すと選択が消える端末があるため） */
 document.addEventListener("selectionchange",function(){var t=String(getSelection()||"").trim();if(t)lastSel=t});
 var ttsLast;
@@ -836,7 +881,11 @@ document.addEventListener("click",function(e){
   var txt=t.id==="hero"?summaryText():t.classList.contains("pt")?t.getAttribute("aria-label"):t.textContent;
   start([{el:t,t:txt}],"タップした所");
 },true);
-if(!SY){$("ttsNo").hidden=false;$("ttsPlay").disabled=true}
+var UA=navigator.userAgent,isAnd=/Android/i.test(UA),inApp=/; wv\)|\bwv\b|Line\/|FBAN|FBAV|Instagram|Twitter|note|YJApp|KAKAOTALK|GSA\//i.test(UA);
+if(isAnd){var u2=location.href.replace(/^https?:\/\//,"");$("ttsChrome").href="intent://"+u2+"#Intent;scheme="+location.protocol.replace(":","")+";package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";$("ttsChrome").hidden=false}
+$("ttsCopy").onclick=function(){var u=location.href.split("#")[0];if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast("URLをコピーしました。Chromeに貼り付けて開いてください")},function(){toast("コピーできませんでした")});else toast("コピーできませんでした")};
+if(!SY){$("ttsNo").hidden=false;$("ttsPlay").disabled=true;$("ttsTestW").hidden=true}
+else if(inApp){$("ttsInApp").hidden=false}
 else{loadVoices();if("onvoiceschanged" in SY)SY.addEventListener("voiceschanged",loadVoices);setTimeout(loadVoices,800)}
 window.addEventListener("pagehide",function(){if(SY)SY.cancel()});
 
