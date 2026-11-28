@@ -249,6 +249,15 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
 .vsel summary::-webkit-details-marker{display:none}
 .vsel summary::before{content:"▸";margin-right:.35rem}
 .vsel[open] summary::before{content:"▾"}
+.ms.box{border:2px solid var(--accent);border-radius:12px;padding:.7rem .9rem;margin-top:1.1rem}
+.ms.box.warn{border-color:var(--l5)}
+.ms .sub{font-weight:700;margin:.6rem 0 .1rem;font-size:.92rem}
+.ms ul{margin:0;padding-left:1.3rem}.ms ul li{margin:.25rem 0}
+.goods{display:flex;align-items:center;gap:.7rem;min-height:64px;padding:.6rem 1rem;margin-top:1rem;border-radius:12px;border:2px solid var(--accent);background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.goods .gi{font-size:1.6rem}
+.goods>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.4}
+.goods b{color:var(--accent)}
+.goods small{color:var(--ink2);font-size:.8rem}
 
 </style>
 </head>
@@ -330,7 +339,8 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
 <section id="secPlace" aria-labelledby="plT">
   <h2 id="plT">① 場所を選ぶ<span class="small" style="font-weight:400">（色＝選んだ時間の危険度）</span></h2>
   <div class="places" id="places"></div>
-  <div class="legend" aria-label="危険度の凡例"><span class="lv1">◎ 低い</span><span class="lv2">○ やや低い</span><span class="lv3">△ ふつう</span><span class="lv4">▲ 高い</span><span class="lv5">⚠ とても高い</span></div>
+  <div class="legend" aria-label="危険度の凡例"><span class="lv1">◎ 普通</span><span class="lv2">○ 少しリスクあり</span><span class="lv3">△ リスクあり</span><span class="lv4">△ 高い</span><span class="lv5">△ とても高い</span></div>
+  <a class="goods" style="margin-top:.8rem" href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener"><span class="gi" aria-hidden="true">🛒</span><span><b>防犯グッズでの対策はこちら</b><small>犯罪統計から選ぶ 防犯グッズ リンク集（別ページ）</small></span><span aria-hidden="true">→</span></a>
 </section>
 
 <section class="card" id="secDay" aria-labelledby="stripT">
@@ -356,9 +366,9 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
 
 <section class="card" id="about" aria-labelledby="abT">
   <h2 id="abT">ℹ️ このツールについて</h2>
-  <p><b>危険度の決め方</b>：警察庁「犯罪統計書 令和7年の犯罪」の、罪種ごとの<b>発生時間帯（2時間ごと）</b>・<b>曜日</b>・<b>発生場所</b>の件数から計算しています。場所ごとに、そこで起きる罪種の件数 × 時間帯の割合 × 曜日の割合を足し合わせ、<b>その場所の1週間の平均と比べて</b>5段階にしました（平均の0.55倍未満＝低い、0.85倍未満＝やや低い、1.2倍未満＝ふつう、1.6倍未満＝高い、それ以上＝とても高い）。</p>
+  <p><b>危険度の決め方</b>：警察庁「犯罪統計書 令和7年の犯罪」の、罪種ごとの<b>発生時間帯（2時間ごと）</b>・<b>曜日</b>・<b>発生場所</b>の件数から計算しています。場所ごとに、そこで起きる罪種の件数 × 時間帯の割合 × 曜日の割合を足し合わせ、<b>その場所の1週間の平均と比べて</b>5段階にしました（平均の0.55倍未満＝普通、0.85倍未満＝少しリスクあり、1.2倍未満＝リスクあり、1.6倍未満＝高い、それ以上＝とても高い）。いちばん下の段階も「普通」としているのは、どの時間も犯罪のリスクがなくなるわけではないためです。</p>
   <p>人に危害が及ぶおそれが大きい犯罪は重く数えています（強盗×5、放火×3、忍込み・居空き・ひったくり×2、そのほか×1）。</p>
-  <p class="note"><b>ご注意</b>：全国の統計から見た「起きやすい時間帯」の目安です。お住まいの地域の実際の危険を示すものではありません。また、時間帯の割合は罪種全体の傾向を使っており、場所ごとの時間帯の違いまでは反映していません。危険度が「低い」時間でも犯罪は起きます。いつもの対策を続けてください。</p>
+  <p class="note"><b>ご注意</b>：全国の統計から見た「起きやすい時間帯」の目安です。お住まいの地域の実際の危険を示すものではありません。また、時間帯の割合は罪種全体の傾向を使っており、場所ごとの時間帯の違いまでは反映していません。リスクが「普通」の時間でも犯罪は起きます。いつもの対策を続けてください。</p>
   <p class="small">位置情報や入力内容はどこにも送信しません。端末に保存するのは、選んだ場所と表示の設定だけです。</p>
   <p class="small">出典：<a href="https://www.npa.go.jp/toukei/soubunkan/R07/R07hanzaitoukei.htm" target="_blank" rel="noopener">警察庁「犯罪統計書 令和7年の犯罪」</a>（時間帯別・曜日別・場所別の認知件数）／<a href="https://www.npa.go.jp/safetylife/seianki26/top.html" target="_blank" rel="noopener">警察庁「住まいる防犯110番」</a></p>
 </section>
@@ -485,11 +495,11 @@ var PL=[
  {id:"park",ic:"🌳",nm:"公園・その他",g:10,c:["すり","強盗","ひったくり"]}
 ];
 var LV=[null,
- {t:"低い",s:"◎",m:"この場所の中では、比較的落ち着いた時間です"},
- {t:"やや低い",s:"○",m:"いつもの備えで大丈夫です"},
- {t:"ふつう",s:"△",m:"基本の対策を忘れずに"},
- {t:"高い",s:"▲",m:"犯罪が多い時間です。対策を確認しましょう"},
- {t:"とても高い",s:"⚠",m:"1日で最も犯罪が多い時間帯です"}];
+ {t:"普通",s:"◎",m:"この場所の中では犯罪が比較的少ない時間です。リスクがないわけではありません。いつもの備えを続けましょう"},
+ {t:"少しリスクあり",s:"○",m:"犯罪が少し増える時間です。鍵と周りの様子に気を配りましょう"},
+ {t:"リスクあり",s:"△",m:"犯罪が多めの時間です。基本の対策を忘れずに"},
+ {t:"高い",s:"△",m:"犯罪が多い時間です。対策を確認しましょう"},
+ {t:"とても高い",s:"△",m:"1日で最も犯罪が多い時間帯です"}];
 var DOW=["日","月","火","水","木","金","土"];
 
 /* 罪種の時間（2時間ごと12区分）と曜日の割合 */
@@ -514,7 +524,7 @@ var M={
   "空き巣":{f:"一戸建ての侵入の41.5％は鍵のかけ忘れ、42.2％はガラス破りです（2025年）。",l:["<b>ゴミ出しや送迎など短い外出でも</b>、玄関・勝手口・窓を全部施錠","1階の窓に<b>補助錠＋防犯フィルム</b>（割られても開かない窓に）","センサーライトと、スマホに通知が届く防犯カメラ","郵便物や新聞をためない。長く留守にするときは配達を止める"]},
   "忍込み":{f:"寝ている家への侵入は、時刻が分かるものの83％が0〜6時です。",l:["<b>寝る前に</b>「玄関→勝手口→窓→浴室・トイレ」と同じ順で施錠を確認","窓に<b>開閉アラーム</b>。寝ていても侵入に気づけます","携帯電話を枕元に。寝室に内鍵を付けて避難部屋に","物音がしても見に行かず、寝室に鍵をかけて110番"]},
   "居空き":{f:"家にいる間の侵入は、時刻が分かるものの58％が8〜16時です。",l:["<b>家にいるときも玄関は施錠</b>","庭仕事や2階にいるときは、1階の窓と勝手口を閉める","来客はインターホン越しに確認してから"]},
-  "強盗":{f:"人がいる家への押し入りは、一戸建てでは44％が鍵のかかっていない所からです。",l:["夜や早朝の訪問者には<b>ドアを開けない</b>。インターホンとドアガードで対応","多額の現金や金塊を家に置かない","押し入られたら抵抗しない。逃げられたら<b>家族より先に110番</b>","一人暮らしの家族には、押すだけで通報できる装置を"]},
+  "強盗":{f:"人がいる家への押し入りは、一戸建てでは44％が鍵のかかっていない所からです。",l:["夜や早朝の訪問者には<b>ドアを開けない</b>。インターホンとドアガードで対応","多額の現金や金塊を家に置かない","押し入られたら<b>避難部屋（パニックルーム）に逃げ込んで鍵をかけ</b>、110番。武器で立ち向かわない","一人暮らしの家族には、押すだけで通報できる装置を"]},
   "放火":{f:"放火の37％は一戸建てで起きています。",l:["家の周りに燃えやすい物（段ボール、灯油缶）を置かない","ゴミは決められた日の朝に出す","玄関や車庫にセンサーライト"]},
   "自動車盗":{f:"車の盗難の24％は一戸建ての敷地内です。",l:["ハンドルロックやタイヤロックで「時間がかかる車」に","スマートキーは電波を通さないケースに入れる","車庫を照らすセンサーライトとカメラ"]}
  },
@@ -522,7 +532,7 @@ var M={
   "空き巣":{f:"マンションの侵入の65％は玄関から。25％は合かぎが使われています。",l:["<b>玄関は短い外出でも必ず施錠</b>","合かぎをメーターボックスや郵便受けに隠さない","「上の階だから」とベランダの窓を開けたままにしない","入居時や鍵をなくしたら、管理会社にシリンダー交換を相談"]},
   "忍込み":{f:"マンションでも、寝ている間の侵入はベランダの窓が狙われます。",l:["寝る前にベランダの窓と玄関の施錠を確認","ベランダの窓に補助錠","携帯電話を枕元に"]},
   "居空き":{f:"家にいる間も、鍵のかかっていない玄関から入られます。",l:["在宅中も玄関を施錠し、ドアガードをかける","宅配や点検はインターホンで確認。予定にない訪問は開けない"]},
-  "強盗":{f:"マンションへの押し入り強盗の88％は玄関からです。",l:["<b>ドアガードをかけたまま</b>対応する","オートロックでも、後ろから一緒に入る人に注意","押し入られたら抵抗しない。逃げられたら<b>すぐ110番</b>"]},
+  "強盗":{f:"マンションへの押し入り強盗の88％は玄関からです。",l:["<b>ドアガードをかけたまま</b>対応する","オートロックでも、後ろから一緒に入る人に注意","押し入られたら<b>避難部屋（パニックルーム）に逃げ込んで鍵をかけ</b>、110番。武器で立ち向かわない"]},
   "放火":{f:"共用廊下や自転車置き場の燃えやすい物が狙われます。",l:["玄関前や廊下に物を置かない","不審な人や物を見たら管理会社と警察へ"]},
   "自動車盗":{f:"マンションの駐車場でも車の盗難が起きています。",l:["ハンドルロックやタイヤロック","スマートキーは電波を通さないケースに"]}
  },
@@ -552,7 +562,36 @@ var M={
   "ひったくり":{f:"人通りの少ない場所で、後ろから狙われます。",l:["バッグは建物側の手で持つ","つかまれたら手を離す"]}
  }
 };
-var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110番</b>","下見らしい車や人、不審な電話は<b>#9110</b>（警察相談専用電話）に相談","家にある現金・家族構成・留守の予定を、電話やSNSで知らせない","「点検」「工事のあいさつ」の訪問者が窓や家の中を気にしたら要注意","子どもと「闇バイト」について話しておく（「高額」「即日」「運ぶだけ」は犯罪の入口）"];
+
+/* 自宅向けの常設ブロック */
+var HOMEBOX='<div class="ms box"><h3><span aria-hidden="true">🚪</span>強盗が押し入ってきたら：避難部屋（パニックルーム）へ</h3>'+
+'<p class="fact">命を守ることが最優先です。犯人と向き合わず、鍵のかかる部屋に逃げ込んで通報します。</p>'+
+'<p class="sub">家族で話し合って、前もって決めておく</p><ol>'+
+'<li><b>避難部屋をどこにするか</b>を家族全員で決める（寝室など、内側から鍵をかけられる部屋。できれば窓があり、外へ声が届く部屋）</li>'+
+'<li>「異変があったら、<b>この部屋に逃げ込む</b>」と約束する。合図の言葉（例：「避難！」）も決めておく</li>'+
+'<li>役割を決める：誰が110番するか、子どもや高齢の家族を誰が連れて行くか</li>'+
+'<li>避難部屋に、内鍵（補助錠）、ドアを押さえるドアストッパー、充電した携帯電話、防犯ブザー、懐中電灯を置く</li>'+
+'<li>年に一度は、夜に家族で逃げ込む練習をする</li></ol>'+
+'<p class="sub">押し入られたとき</p><ol>'+
+'<li>物音や異変に気づいたら、様子を見に行かず、<b>家族を連れて避難部屋へ</b></li>'+
+'<li><b>鍵をかけ</b>、ドアストッパーや家具でドアを押さえる</li>'+
+'<li><b>すぐ110番</b>。「強盗が入った」「住所」「家にいる人数と部屋」を伝え、話せなくても電話はつないだまま</li>'+
+'<li>防犯ブザーや大声で近所に知らせる。ドアの正面を避け、壁ぎわで身を低くする</li>'+
+'<li>警察官が到着して名乗るまで、部屋から出ない</li></ol>'+
+'<p class="sub">逃げ込めずに犯人と顔を合わせたら</p><ul><li>抵抗せず、要求に従う。お金や物は取り戻せますが、命は戻りません</li><li>犯人の人数・服装・言葉づかいを、できる範囲で覚える</li><li>犯人が去ったら、現場に触れずにすぐ110番</li></ul></div>'+
+'<div class="ms box warn"><h3><span aria-hidden="true">⚔️</span>武器で立ち向かうのは危険です</h3>'+
+'<p class="fact">2026年の事件では、トクリュウが疑われる押し入りの多くが4人以上で、刃物やバールを持っていました。2025年の強盗の35％で凶器が使われています。</p>'+
+'<p class="sub">応戦するリスク</p><ul>'+
+'<li><b>相手は複数で、武器に慣れている</b>：一人で立ち向かっても勝ち目は小さく、逆上させて大けがや命に関わる危険が高まります</li>'+
+'<li><b>奪われて自分や家族に使われる</b>：手にした刃物や棒が、取り上げられて凶器になります</li>'+
+'<li><b>暗い中での誤り</b>：家族を犯人と見間違えて傷つけるおそれがあります</li>'+
+'<li><b>法律の問題</b>：身を守る行為でも、やりすぎると過剰防衛として罪に問われることがあります。刃物や護身用品を正当な理由なく持ち歩くと、銃刀法や軽犯罪法に触れるおそれがあります</li></ul>'+
+'<p class="sub">どうすればよいか</p><ul>'+
+'<li><b>戦わず、逃げる・閉じこもる・通報する</b>。これがいちばん命を守れる方法です</li>'+
+'<li>追い詰められたときも、大声、防犯ブザー、物を投げるなどで<b>距離をとり、逃げ道を作る</b>ことを優先する</li>'+
+'<li>家に武器を用意するより、<b>避難部屋の鍵と、すぐ通報できる準備</b>にお金と時間を使う</li></ul></div>';
+var GOODS='<a class="goods" href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener"><span class="gi" aria-hidden="true">🛒</span><span><b>防犯グッズでの対策はこちら</b><small>犯罪統計から選ぶ 防犯グッズ リンク集（別ページ）</small></span><span aria-hidden="true">→</span></a>';
+var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110番</b>","下見らしい車や人、不審な電話は<b>#9110</b>（警察相談専用電話）に相談","家にある現金・家族構成・留守の予定を、電話やSNSで知らせない","「点検」「工事のあいさつ」の訪問者が窓や家の中を気にしたら要注意","強盗に出会ったら、武器で立ち向かわず、逃げる・閉じこもる・通報するを優先","子どもと「闇バイト」について話しておく（「高額」「即日」「運ぶだけ」は犯罪の入口）"];
 
 /* ===== 状態 ===== */
 var S={pl:gs("risk-pl")||"house",mode:"now",d:0,b:0};
@@ -580,7 +619,7 @@ function gauge(lv){
   return '<svg viewBox="0 0 260 150" role="img" aria-label="危険度 5段階中 '+lv+'（'+LV[lv].t+'）">'+seg+
    '<line x1="'+cx+'" y1="'+cy+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>'+
    '<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="var(--ink)"/>'+
-   '<text x="20" y="148" font-size="13" fill="var(--ink2)">低い</text><text x="240" y="148" font-size="13" text-anchor="end" fill="var(--ink2)">高い</text></svg>';
+   '<text x="20" y="148" font-size="13" fill="var(--ink2)">普通</text><text x="240" y="148" font-size="13" text-anchor="end" fill="var(--ink2)">高い</text></svg>';
 }
 
 /* ===== 描画 ===== */
@@ -592,7 +631,7 @@ function render(){
   $("heroPl").innerHTML='<span class="ic" aria-hidden="true">'+p.ic+'</span>'+esc(p.nm);
   $("heroTm").textContent=timeText();
   $("gauge").innerHTML=gauge(lv);
-  $("heroLv").innerHTML='<span class="badge lv'+lv+'"><span class="sym" aria-hidden="true">'+LV[lv].s+'</span>危険度：'+LV[lv].t+'</span><p class="why">'+esc(LV[lv].m)+'。<br>この時間に多いのは <b>'+CR[top.k].ic+' '+esc(CR[top.k].t)+'</b>（'+esc(CR[top.k].d)+'）</p>';
+  $("heroLv").innerHTML='<span class="badge lv'+lv+'"><span class="sym" aria-hidden="true">'+LV[lv].s+'</span>リスク：'+LV[lv].t+'</span><p class="why">'+esc(LV[lv].m)+'。<br>この時間に多いのは <b>'+CR[top.k].ic+' '+esc(CR[top.k].t)+'</b>（'+esc(CR[top.k].d)+'）</p>';
   var bb=$("openM");bb.classList.toggle("pulse",lv>=4);
   bb.innerHTML='<span aria-hidden="true">🛡️</span>'+esc(p.nm.replace(/（.*）/,""))+'の対策を見る';
   /* threats */
@@ -626,6 +665,8 @@ function fillSheet(){
   var h='<p class="small" style="margin:.6rem 0 0">'+esc(timeText())+'　<span class="badge lv'+lv+'" style="font-size:.9rem;padding:.1rem .6rem">'+LV[lv].s+' '+LV[lv].t+'</span></p>';
   th.forEach(function(x,i){var m=M[p.id][x.k];if(!m)return;
     h+='<div class="ms"><h3><span aria-hidden="true">'+CR[x.k].ic+'</span>'+(i===0?"いちばん注意："+esc(CR[x.k].t):esc(CR[x.k].t))+'<span class="small" style="font-weight:400">（この時間の'+Math.round(x.p*100)+'%）</span></h3><p class="fact">'+m.f+'</p><ol>'+m.l.map(function(s){return "<li>"+s+"</li>"}).join("")+'</ol></div>'});
+  if(p.id==="house"||p.id==="mansion")h+=HOMEBOX;
+  h+=GOODS;
   h+='<div class="calls"><a class="call p" href="tel:110">📞 110番<small>いま危ない・事件</small></a><a class="call" href="tel:%239110">☎️ #9110<small>警察相談専用電話</small></a></div>';
   h+='<details class="always"><summary>いつでも大切なこと</summary><ul>'+ALWAYS.map(function(s){return "<li>"+s+"</li>"}).join("")+'</ul></details>';
   $("shB").innerHTML=h;
@@ -707,6 +748,7 @@ function measItems(){
   var p=P(),lv=level(p,S.d,S.b),th=threats(p,S.d,S.b),it=[];
   it.push({el:null,t:p.nm+"の対策です。"+timeText().replace(/(\d+):(\d+)/,"$1時$2分")+"、危険度は"+LV[lv].t+"です。"});
   th.forEach(function(x,i){var m=M[p.id][x.k];if(!m)return;it.push({el:null,t:(i===0?"いちばん注意する犯罪、":"")+CR[x.k].t+"。"+m.f});m.l.forEach(function(s,j){it.push({el:null,t:(j+1)+"。"+s.replace(/<[^>]+>/g,"")+"。"})})});
+  if(p.id==="house"||p.id==="mansion"){[HOMEBOX].forEach(function(b){it.push({el:null,t:b.replace(/<\/(li|p|h3)>/g,"。").replace(/<[^>]+>/g,"").replace(/。。/g,"。")})})}
   it.push({el:null,t:"いま危ないときは110番、火事や救急は119番、相談はシャープ9110へ。"});
   return it
 }
