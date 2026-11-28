@@ -266,6 +266,59 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
 .ttest{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.7rem}
 #ttsHelp ol{padding-left:1.3rem;margin:.3rem 0}
 #ttsHelp li{margin:.3rem 0}
+/* チェックリスト */
+.cktabs{margin-bottom:.4rem}
+.ckt small{font-weight:400;font-size:.78rem;margin-left:.15rem}
+.ckt[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#ckHead h3{margin:.4rem 0 .1rem;font-size:1.1rem}
+#ckHead .small{margin:.1rem 0 .4rem}
+.prog{display:flex;align-items:center;gap:.6rem;margin:.3rem 0 .4rem}
+.pb{flex:1;height:16px;border-radius:8px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
+.pb i{display:block;height:100%;background:var(--l1);transition:width .2s}
+.done{color:var(--l1);font-weight:700;margin:.2rem 0}
+.ckg{border:1.5px solid var(--line);border-radius:12px;margin:.6rem 0;padding:.3rem .7rem .5rem}
+.ckg legend{font-weight:700;padding:0 .4rem;font-size:.95rem}
+.cki{display:flex;align-items:flex-start;gap:.6rem;min-height:48px;padding:.45rem .2rem;border-bottom:1px solid var(--surface2);cursor:pointer;line-height:1.5}
+.cki:last-of-type{border-bottom:0}
+.cki input{flex:0 0 auto;width:1.5rem;height:1.5rem;margin:.05rem 0 0;accent-color:var(--l1)}
+.cki input:checked+span{color:var(--ink2);text-decoration:line-through;text-decoration-thickness:1px}
+.rooms{margin-top:.3rem}
+.btn.sm{min-height:42px;font-size:.85rem;padding:.2rem .8rem}
+.ckbtns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.rem{margin-top:1.2rem;border-top:2px dashed var(--line);padding-top:.8rem}
+.rem h3{font-size:1.08rem;margin:0 0 .2rem}
+.sw{display:flex;align-items:center;gap:.6rem;min-height:48px;font-weight:700;cursor:pointer}
+.sw input{width:1.5rem;height:1.5rem;accent-color:var(--accent)}
+.remrow{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.4rem 0;font-weight:700}
+.remrow input[type=time]{font:inherit;font-size:1.2rem;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;min-height:48px;padding:0 .5rem}
+.days{display:flex;gap:.3rem;flex-wrap:wrap}
+.days button{min-width:44px;min-height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.days button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nexts{font-weight:700;color:var(--accent);margin:.3rem 0}
+.pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:88vh;overflow-y:auto;background:var(--surface);z-index:80;border-radius:16px;border:4px solid var(--accent);padding:1rem 1rem 0;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pop[hidden]{display:none}
+.pop h2{margin:0 0 .3rem;font-size:1.2rem}
+.pop #popD{margin:0 0 .3rem;font-size:.92rem}
+.popf{position:sticky;bottom:0;background:var(--surface);display:flex;gap:.5rem;flex-wrap:wrap;padding:.7rem 0 1rem;border-top:1.5px solid var(--line);margin-top:.4rem}
+.popf .btn{flex:1 1 auto}
+#remBg{z-index:79}
+#printArea{display:none}
+@media print{
+ body.printing-ck>*:not(#printArea){display:none!important}
+ body.printing-ck #printArea{display:block!important;color:#000;font-size:11pt;line-height:1.5}
+ #printArea .ph h1{font-size:18pt;margin:0 0 4pt}
+ #printArea .ph p{margin:0 0 10pt}
+ #printArea .psc{break-inside:avoid-page;margin-bottom:10pt;border:1pt solid #888;border-radius:6pt;padding:6pt 10pt}
+ #printArea h2{font-size:14pt;margin:0 0 2pt;border:0;padding:0}
+ #printArea .pw{font-size:9pt;color:#333;margin:0 0 4pt}
+ #printArea h3{font-size:11pt;margin:6pt 0 2pt}
+ #printArea ul{list-style:none;margin:0;padding:0;columns:1}
+ #printArea li{display:flex;gap:6pt;align-items:flex-start;padding:2pt 0;break-inside:avoid}
+ #printArea .bx{flex:0 0 auto;width:11pt;height:11pt;border:1.2pt solid #000;margin-top:2pt}
+ #printArea .pf{font-size:9pt;margin-top:8pt;border-top:1pt solid #888;padding-top:4pt}
+ @page{size:A4;margin:12mm}
+ body:not(.printing-ck) .topbar,body:not(.printing-ck) .totop,body:not(.printing-ck) .toast{display:none!important}
+}
 
 </style>
 </head>
@@ -303,6 +356,9 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
   <a class="mi" href="#secWhen">⏩ これからの時間<small>1時間後・今夜・明日の朝など</small></a>
   <a class="mi" href="#secPlace">📍 場所ごとのリスク<small>8つの場所を一覧で比べる</small></a>
   <a class="mi" href="#secDay">📊 24時間・1週間の危険度<small>色と記号のカレンダー</small></a>
+  <div class="dr-sec">チェックリスト</div>
+  <a class="mi" href="#secCheck">✅ 防犯チェックリスト<small>就寝前・外出・歩くとき・旅行など10の場面、印刷も</small></a>
+  <a class="mi" href="#secRemind">⏰ 就寝前のリマインド<small>施錠のお知らせ時刻を設定</small></a>
   <div class="dr-sec">関連リンク</div>
   <a class="mi" href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener">🛒 犯罪統計から選ぶ 防犯グッズ リンク集<small>「どこから・どうやって入られるか」に合わせて選ぶ（別ページ）</small></a>
   <a class="mi" href="https://bousai0111.info/Manual.html#guard" target="_blank" rel="noopener">🚨 緊急対応マニュアル<small>もしものときの行動（別ページ）</small></a>
@@ -351,6 +407,35 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
   <a class="goods" style="margin-top:.8rem" href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener"><span class="gi" aria-hidden="true">🛒</span><span><b>防犯グッズでの対策はこちら</b><small>犯罪統計から選ぶ 防犯グッズ リンク集（別ページ）</small></span><span aria-hidden="true">→</span></a>
 </section>
 
+<section class="card" id="secCheck" aria-labelledby="ckT">
+  <h2 id="ckT">✅ 防犯チェックリスト</h2>
+  <p class="small" style="margin-top:0">場面を選んで、項目を1つずつ確認しましょう。チェックはこの端末の中だけに保存されます。</p>
+  <div class="when cktabs" id="ckTabs" role="tablist" aria-label="場面を選ぶ"></div>
+  <div id="ckHead" aria-live="polite"></div>
+  <div id="ckBody" role="tabpanel"></div>
+  <div class="ckbtns">
+    <button type="button" class="btn primary" id="ckPrint">🖨️ この場面を印刷</button>
+    <button type="button" class="btn" id="ckPrintAll">🖨️ すべての場面を印刷</button>
+    <button type="button" class="btn" id="ckRead">🔊 読み上げ</button>
+    <button type="button" class="btn" id="ckClear">チェックを外す</button>
+  </div>
+  <div class="rem" id="secRemind">
+    <h3>⏰ 就寝前のリマインド</h3>
+    <p class="small" style="margin-top:0">決めた時刻に「施錠しましょう」とお知らせし、就寝前のチェックリストを表示します。</p>
+    <label class="sw"><input type="checkbox" id="remOn"><span>リマインドを使う</span></label>
+    <div class="remrow"><label for="remTime">お知らせの時刻</label><input type="time" id="remTime" value="22:00" step="300"></div>
+    <div class="remrow"><span id="remDaysL">曜日</span><div class="days" id="remDays" role="group" aria-labelledby="remDaysL"><button type="button" data-d="1">月</button><button type="button" data-d="2">火</button><button type="button" data-d="3">水</button><button type="button" data-d="4">木</button><button type="button" data-d="5">金</button><button type="button" data-d="6">土</button><button type="button" data-d="0">日</button></div></div>
+    <p class="nexts" id="remNext" role="status"></p>
+    <div class="ckbtns">
+      <button type="button" class="btn primary" id="remNotif" hidden>🔔 通知を許可する</button>
+      <button type="button" class="btn" id="remIcs">📅 カレンダーに登録（毎日のアラーム）</button>
+      <button type="button" class="btn" id="remTest">ポップアップを試す</button>
+    </div>
+    <p class="small" id="remNotifT"></p>
+    <p class="note small">スマホでは、このアプリを閉じていると通知が届かないことがあります。<b>確実にお知らせを受け取るには「カレンダーに登録」</b>を押し、保存されたファイルを開いてカレンダーに追加してください。アラームから通知を開くと、チェックリストが表示されます。</p>
+  </div>
+</section>
+
 <section class="card" id="secDay" aria-labelledby="stripT">
   <h2 id="stripT"></h2>
   <p class="small" style="margin-top:0">マスを押すと、その時間のリスクと対策を表示します。</p>
@@ -377,7 +462,7 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
   <p><b>危険度の決め方</b>：警察庁「犯罪統計書 令和7年の犯罪」の、罪種ごとの<b>発生時間帯（2時間ごと）</b>・<b>曜日</b>・<b>発生場所</b>の件数から計算しています。場所ごとに、そこで起きる罪種の件数 × 時間帯の割合 × 曜日の割合を足し合わせ、<b>その場所の1週間の平均と比べて</b>5段階にしました（平均の0.55倍未満＝普通、0.85倍未満＝少しリスクあり、1.2倍未満＝リスクあり、1.6倍未満＝高い、それ以上＝とても高い）。いちばん下の段階も「普通」としているのは、どの時間も犯罪のリスクがなくなるわけではないためです。</p>
   <p>人に危害が及ぶおそれが大きい犯罪は重く数えています（強盗×5、放火×3、忍込み・居空き・ひったくり×2、そのほか×1）。</p>
   <p class="note"><b>ご注意</b>：全国の統計から見た「起きやすい時間帯」の目安です。お住まいの地域の実際の危険を示すものではありません。また、時間帯の割合は罪種全体の傾向を使っており、場所ごとの時間帯の違いまでは反映していません。リスクが「普通」の時間でも犯罪は起きます。いつもの対策を続けてください。</p>
-  <p class="small">位置情報や入力内容はどこにも送信しません。端末に保存するのは、選んだ場所と表示の設定だけです。</p>
+  <p class="small">位置情報や入力内容はどこにも送信しません。端末に保存するのは、選んだ場所、表示・読み上げの設定、チェックリストとリマインドの設定だけです。</p>
   <p class="small">出典：<a href="https://www.npa.go.jp/toukei/soubunkan/R07/R07hanzaitoukei.htm" target="_blank" rel="noopener">警察庁「犯罪統計書 令和7年の犯罪」</a>（時間帯別・曜日別・場所別の認知件数）／<a href="https://www.npa.go.jp/safetylife/seianki26/top.html" target="_blank" rel="noopener">警察庁「住まいる防犯110番」</a></p>
 </section>
 
@@ -391,8 +476,11 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
   <ul>
     <li>最後に選んだ場所（例：自宅（一戸建て））</li>
     <li>表示の設定（ダーク表示、文字の大きさ、ハイコントラスト）</li>
+    <li>読み上げの設定（読む範囲、声、速さ）</li>
+    <li>チェックリストの確認状況と、登録した部屋の名前</li>
+    <li>リマインドの設定（オン・オフ、時刻、曜日）</li>
   </ul>
-  <p>また、通信がなくても使えるように、ページとアイコンをブラウザのキャッシュに保存します（サービスワーカー）。危険度の計算はすべて端末の中で行います。</p>
+  <p>また、通信がなくても使えるように、ページとアイコンをブラウザのキャッシュに保存します（サービスワーカー）。危険度の計算と、リマインドのお知らせ（通知・ポップアップ）は、すべて端末の中で行います。「カレンダーに登録」で作るファイルも端末の中で作られ、どこにも送信されません。</p>
   <p>これらは、ブラウザの「サイトデータの削除」や、ホーム画面のアプリの削除で消すことができます。</p>
   <h3>3. アクセス解析・広告・Cookie</h3>
   <p>このツールでは、アクセス解析ツールや広告配信、Cookie（クッキー）を使用していません。</p>
@@ -468,6 +556,20 @@ body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
   <button type="button" class="pbtn" id="plPause" aria-label="一時停止">⏸</button>
   <button type="button" class="pbtn" id="plStop" aria-label="読み上げを止める">⏹</button>
 </div>
+
+<div class="sheet-bg" id="remBg"></div>
+<div class="pop" id="remPop" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popD" hidden>
+  <h2 id="popT">🌙 就寝前の戸じまりチェック</h2>
+  <p id="popD">寝る前に、施錠しましょう。玄関・窓・勝手口・浴室・トイレの鍵、二重施錠とチェーンを確認してください。</p>
+  <div id="popProg"></div>
+  <div class="popb" id="popBody"></div>
+  <div class="popf">
+    <button type="button" class="btn primary" id="popDone">確認しました</button>
+    <button type="button" class="btn" id="popLater">10分後</button>
+    <button type="button" class="btn" id="popRead">🔊 読み上げ</button>
+  </div>
+</div>
+<div id="printArea" aria-hidden="true"></div>
 
 <footer id="operator">
   <div class="in">
@@ -888,6 +990,187 @@ if(!SY){$("ttsNo").hidden=false;$("ttsPlay").disabled=true;$("ttsTestW").hidden=
 else if(inApp){$("ttsInApp").hidden=false}
 else{loadVoices();if("onvoiceschanged" in SY)SY.addEventListener("voiceschanged",loadVoices);setTimeout(loadVoices,800)}
 window.addEventListener("pagehide",function(){if(SY)SY.cancel()});
+
+/* ===== 防犯チェックリスト ===== */
+var CK=[
+ {id:"sleep",ic:"🌙",nm:"就寝前",daily:true,why:"寝ている家に入る「忍込み」は、時刻が分かるものの83％が0〜6時。一戸建ての侵入の41.5％は鍵のかけ忘れです。",g:[
+  {h:"玄関・勝手口",i:["玄関の鍵をかけた","玄関の二重施錠（補助錠）をかけた","ドアチェーン・ドアガードをかけた","勝手口の鍵をかけた"]},
+  {h:"各部屋の窓",rooms:true,i:[]},
+  {h:"水まわり・小さな窓",i:["浴室の窓を閉めて鍵をかけた","トイレの窓を閉めて鍵をかけた","洗面所・キッチンの小窓を閉めた","2階・ベランダの窓も鍵をかけた","窓の補助錠をかけた","窓の開閉アラームのスイッチを入れた"]},
+  {h:"家のまわり",i:["脚立や台など、足場になる物を片付けた","車の鍵（スマートキー）を電波を通さないケースに入れた","家の電話を留守番電話にした"]},
+  {h:"もしものときの備え（枕元・寝室）",i:["スマホを充電し、枕元に置いた","懐中電灯を枕元に置いた","防犯ブザーを寝室に置いた","寝室（避難部屋）の内鍵がかかることを確かめた"]}
+ ]},
+ {id:"out",ic:"🚪",nm:"外出前",daily:true,why:"空き巣は平日の昼、短い外出の間にも起きています。ゴミ出しや送迎でも施錠を。",g:[
+  {h:"戸じまり",i:["すべての窓の鍵をかけた（浴室・トイレ・2階も）","勝手口の鍵をかけた","玄関の鍵と補助錠をかけた","合かぎを家の外（植木鉢・郵便受け・メーター）に隠していない"]},
+  {h:"留守を知られない",i:["郵便物や新聞を取り込んだ","夜に帰るなら、明かりをつけるかタイマーにした","防犯カメラ・センサーライトの電源が入っている"]},
+  {h:"持ち物",i:["スマホの電池が十分ある","防犯ブザーをバッグの外側（手が届く所）に付けた","現金は必要な分だけ。財布とカード入れを分けた"]}
+ ]},
+ {id:"walk",ic:"🚶",nm:"歩くとき",daily:true,why:"強盗の27％、ひったくりの81％は道路上です。強盗の被害にあった13〜19歳は4年で約2.9倍になりました。",g:[
+  {h:"周りの音と様子",i:["イヤホンを外すか音量を下げた（周りの音が聞こえないと、近づく人や車に気づけず危険）","スマホを見ながら歩いていない","後ろから近づく車・バイク・自転車に気を配っている","ときどき後ろを振り返る"]},
+  {h:"荷物の持ち方",i:["荷物は車道と反対側の手で持っている","バッグは体の前、ファスナーを閉めている","自転車のかごに、ひったくり防止ネットをかけた"]},
+  {h:"道の選び方",i:["夜は近道より、明るく人通りのある道を選んだ","塾や部活の帰りは友達と一緒か、迎えを頼んだ"]},
+  {h:"もしものとき",i:["防犯ブザーをすぐ引ける","脅されたら抵抗せずに渡して離れ、明るい場所から110番すると決めている","バッグをつかまれたら手を離す（転ぶほうが大けがになる）"]}
+ ]},
+ {id:"home",ic:"🔑",nm:"帰宅時",daily:true,why:"家に入る瞬間や、家の前で待ち伏せされることがあります。",g:[
+  {h:"家に入る前",i:["家の前で、不審な人や車がいないか見た","鍵はドアの前で探さず、手前で用意した","マンションのオートロックで、後ろから一緒に入る人がいない"]},
+  {h:"家に入ったら",i:["入ったらすぐ鍵をかけた","窓が開いている・物が散らかっているなど異変があれば、中に入らず外から110番"]}
+ ]},
+ {id:"day",ic:"🏡",nm:"在宅中",daily:false,why:"人がいる家への押し入り強盗は、一戸建てで44％、マンションで39％が鍵のかかっていない所からです。",g:[
+  {h:"戸じまり",i:["家にいるときも玄関の鍵をかけている","庭仕事や2階にいるときは、1階の窓と勝手口を閉めている"]},
+  {h:"訪問者と電話",i:["訪問者はインターホン越しに確認し、ドアガードをかけたまま対応する","「点検」「工事のあいさつ」は、会社に自分で電話して確かめる","電話で、家の現金・家族構成・留守の予定を答えない"]}
+ ]},
+ {id:"trip",ic:"🧳",nm:"旅行・長い留守",daily:false,why:"郵便物がたまった家や、SNSで留守と分かる家が狙われます。",g:[
+  {h:"出発前",i:["新聞・郵便の配達を止めた","雨戸やシャッターを閉めた","照明のタイマーを設定した","現金・貴金属を家に置かない（金融機関や貸金庫へ）","家族や近所に留守を伝えた","防犯カメラの通知をオンにした"]},
+  {h:"留守の間",i:["SNSに旅行中の投稿をしない（帰ってから載せる）"]}
+ ]},
+ {id:"car",ic:"🚗",nm:"車・駐車場",daily:false,why:"車の盗難の24％は一戸建ての敷地、28％は駐車場で起きています。",g:[
+  {h:"車を守る",i:["ハンドルロックやタイヤロックを付けた","スマートキーを電波を通さないケースに入れている","車内に貴重品やバッグを置いていない","夜は明るく、人目のある場所に停める"]},
+  {h:"乗り降りのとき",i:["乗る前に周りを確認し、乗ったらすぐドアをロックする"]}
+ ]},
+ {id:"kids",ic:"🎒",nm:"子ども",daily:false,why:"トクリュウの実行役は10〜20代が3分の2。強盗で検挙される10代は4年で2倍以上になりました。",g:[
+  {h:"身を守る",i:["防犯ブザーの電池を確かめ、鳴らしてみた","暗くなってから一人で帰らないよう、帰り道を決めた"]},
+  {h:"闇バイトから守る",i:["「高額」「即日」「運ぶだけ」は犯罪の入口だと話した","身分証を送ると脅されてやめられなくなると話した","「危ないと思ったら、怒らないから必ず話して」と伝えた"]}
+ ]},
+ {id:"elder",ic:"👵",nm:"高齢の家族",daily:false,why:"2026年の事件では、被害者の年齢が分かる20件のうち9件が65歳以上。一人暮らしの80代が続けて狙われています。",g:[
+  {h:"一緒に確認する",i:["家の電話を留守番電話にした","多額の現金を家に置いていない","昼間も玄関に鍵をかけている","押すだけで通報できる装置や見守りサービスを用意した","不審な電話や訪問があったら、すぐ連絡をもらう約束をした"]}
+ ]},
+ {id:"panic",ic:"🛡️",nm:"もしもの備え",daily:false,why:"押し入られたら、戦わずに避難部屋（パニックルーム）へ。家族で前もって決めておきます。",g:[
+  {h:"家族で決める",i:["家族で避難部屋（パニックルーム）をどこにするか決めた","「異変があったらこの部屋に逃げ込む」と約束した","合図の言葉を決めた（例：「避難！」）","誰が110番し、誰が子どもや高齢の家族を連れて行くか決めた"]},
+  {h:"避難部屋に置く物",i:["内鍵（補助錠）","ドアストッパー","充電器と予備のスマホ（または携帯電話）","懐中電灯","防犯ブザー"]},
+  {h:"練習",i:["夜に家族で逃げ込む練習をした（年に1回）","武器で立ち向かわず、逃げる・閉じこもる・通報すると家族で確認した"]}
+ ]}
+];
+var ROOMS_DEF=["リビング","寝室","子ども部屋","キッチン","和室","2階の部屋"];
+function rooms(){try{var r=JSON.parse(gs("risk-rooms")||"null");if(Array.isArray(r)&&r.length)return r}catch(e){}return ROOMS_DEF.slice()}
+function today(){var d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()} /* 正午で日付が変わる（深夜の就寝前チェックを前日分として扱う） */
+function ckState(){var st;try{st=JSON.parse(gs("risk-ck")||"{}")}catch(e){st={}}
+  CK.forEach(function(sc){if(sc.daily&&st[sc.id]&&st[sc.id].d!==today())st[sc.id]={d:today(),c:{}};if(!st[sc.id])st[sc.id]={d:today(),c:{}}});return st}
+function saveCk(st){ps("risk-ck",JSON.stringify(st))}
+function items(sc){var out=[];sc.g.forEach(function(g,gi){var list=g.rooms?rooms().map(function(r){return r+"の窓の鍵をかけた"}):g.i;out.push({h:g.h,rooms:!!g.rooms,i:list.map(function(t,ii){return {k:g.rooms?"r:"+t:gi+":"+ii,t:t}})})});return out}
+function countSc(sc,st){var n=0,d=0;items(sc).forEach(function(g){g.i.forEach(function(x){n++;if(st[sc.id].c[x.k])d++})});return {n:n,d:d}}
+var CS=gs("risk-cksc")||"sleep";if(!CK.some(function(s){return s.id===CS}))CS="sleep";
+function scById(id){return CK.filter(function(s){return s.id===id})[0]}
+function listHTML(sc,st,pref){
+  var h="";items(sc).forEach(function(g){
+    h+='<fieldset class="ckg"><legend>'+esc(g.h)+'</legend>';
+    g.i.forEach(function(x){var id=pref+sc.id+"-"+x.k.replace(/[^\w]/g,function(c){return c.charCodeAt(0).toString(36)});
+      h+='<label class="cki" for="'+id+'"><input type="checkbox" id="'+id+'" data-sc="'+sc.id+'" data-k="'+esc(x.k)+'"'+(st[sc.id].c[x.k]?" checked":"")+'><span>'+esc(x.t)+'</span></label>'});
+    if(g.rooms&&pref==="m-")h+='<div class="rooms"><button type="button" class="btn sm" id="roomEdit">✏️ 部屋を編集</button></div>';
+    h+='</fieldset>'});
+  return h
+}
+function renderCk(){
+  var st=ckState(),sc=scById(CS);
+  $("ckTabs").innerHTML=CK.map(function(s){var c=countSc(s,st);return '<button type="button" class="chip ckt" role="tab" data-ck="'+s.id+'" aria-selected="'+(s.id===CS)+'" aria-controls="ckBody"><span aria-hidden="true">'+s.ic+'</span> '+esc(s.nm)+(c.d===c.n?' <span aria-label="完了">✅</span>':' <small>'+c.d+'/'+c.n+'</small>')+'</button>'}).join("");
+  var c=countSc(sc,st),pct=c.n?Math.round(c.d/c.n*100):0;
+  $("ckHead").innerHTML='<h3>'+sc.ic+' '+esc(sc.nm)+'のチェックリスト</h3><p class="small">'+esc(sc.why)+(sc.daily?'（毎日、正午に新しい日のチェックに切り替わります）':'')+'</p>'+
+    '<div class="prog"><div class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="'+c.n+'" aria-valuenow="'+c.d+'" aria-label="完了した項目"><i style="width:'+pct+'%"></i></div><b>'+c.d+'/'+c.n+'</b></div>'+(c.d===c.n&&c.n?'<p class="done">✅ すべて確認できました</p>':'');
+  $("ckBody").innerHTML=listHTML(sc,st,"m-");
+  var re=$("roomEdit");if(re)re.onclick=editRooms;
+}
+function onCk(e){var t=e.target;if(t.type!=="checkbox"||!t.dataset.sc)return;var st=ckState();st[t.dataset.sc].c[t.dataset.k]=t.checked;st[t.dataset.sc].d=today();saveCk(st);
+  document.querySelectorAll('input[data-sc="'+t.dataset.sc+'"][data-k="'+CSS.escape(t.dataset.k)+'"]').forEach(function(o){if(o!==t)o.checked=t.checked});
+  renderCk();if(!$("remPop").hidden)renderPop();var f=document.getElementById(t.id);if(f)f.focus()}
+$("ckBody").addEventListener("change",onCk);
+$("ckTabs").addEventListener("click",function(e){var b=e.target.closest("[data-ck]");if(!b)return;CS=b.dataset.ck;ps("risk-cksc",CS);renderCk()});
+$("ckClear").onclick=function(){var st=ckState();st[CS]={d:today(),c:{}};saveCk(st);renderCk();toast("チェックを外しました")};
+function editRooms(){
+  var cur=rooms().join("、");
+  var v=prompt("窓をチェックする部屋の名前を「、」で区切って入力してください。\n（例：リビング、寝室、子ども部屋）",cur);
+  if(v===null)return;var r=v.split(/[、,，\n]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,20);
+  if(!r.length){r=ROOMS_DEF.slice();toast("最初の部屋の一覧に戻しました")}else toast("部屋を"+r.length+"つにしました");
+  ps("risk-rooms",JSON.stringify(r));renderCk();
+}
+/* 印刷 */
+function printHTML(list){
+  var st=ckState(),d=new Date(),h='<div class="ph"><h1>防犯チェックリスト</h1><p>印刷日：'+d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日　　確認した日：＿＿＿＿月＿＿＿＿日　　確認した人：＿＿＿＿＿＿＿＿</p></div>";
+  list.forEach(function(sc){h+='<section class="psc"><h2>'+sc.ic+" "+esc(sc.nm)+'</h2><p class="pw">'+esc(sc.why)+'</p>';
+    items(sc).forEach(function(g){h+='<h3>'+esc(g.h)+'</h3><ul>'+g.i.map(function(x){return '<li><span class="bx" aria-hidden="true"></span>'+esc(x.t)+'</li>'}).join("")+(g.rooms?'<li><span class="bx"></span>＿＿＿＿＿＿＿＿の窓の鍵をかけた</li>':'')+'</ul>'});h+='</section>'});
+  h+='<p class="pf">緊急時は110番（事件・事故）／119番（火事・救急）／相談は#9110（警察相談専用電話）　—　いまの犯罪リスク（DWA防災情報センター）</p>';
+  return h
+}
+function doPrint(list){$("printArea").innerHTML=printHTML(list);document.body.classList.add("printing-ck");setTimeout(function(){window.print()},50)}
+window.addEventListener("afterprint",function(){document.body.classList.remove("printing-ck")});
+$("ckPrint").onclick=function(){doPrint([scById(CS)])};
+$("ckPrintAll").onclick=function(){doPrint(CK)};
+$("ckRead").onclick=function(){var sc=scById(CS),st=ckState(),it=[{el:$("ckHead"),t:sc.nm+"のチェックリストです。"}];
+  items(sc).forEach(function(g){it.push({el:null,t:g.h+"。"});g.i.forEach(function(x){it.push({el:null,t:x.t+(st[sc.id].c[x.k]?"。確認済み。":"。")})})});start(it,"チェックリスト")};
+
+/* ===== リマインド ===== */
+var RM;try{RM=JSON.parse(gs("risk-rem")||"null")}catch(e){RM=null}
+if(!RM)RM={on:false,t:"22:00",days:[0,1,2,3,4,5,6],last:"",snooze:0};
+function saveRm(){ps("risk-rem",JSON.stringify(RM))}
+function nextFire(from){var p=RM.t.split(":"),hh=+p[0],mm=+p[1];var d=new Date(from||Date.now());d.setSeconds(0,0);
+  for(var i=0;i<8;i++){var c=new Date(d);c.setDate(d.getDate()+i);c.setHours(hh,mm,0,0);if(c>new Date(from||Date.now())&&RM.days.indexOf(c.getDay())>=0)return c}return null}
+var rmTimer=null;
+function dayKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function schedule(){
+  clearTimeout(rmTimer);if(!RM.on){$("remNext").textContent="リマインドはオフです";return}
+  var n=RM.snooze&&RM.snooze>Date.now()?new Date(RM.snooze):nextFire();
+  if(!n){$("remNext").textContent="曜日を1つ以上選んでください";return}
+  $("remNext").textContent="次のお知らせ："+DOW[n.getDay()]+"曜 "+n.getHours()+":"+String(n.getMinutes()).padStart(2,"0");
+  var ms=n-Date.now();rmTimer=setTimeout(fire,Math.min(ms,2147483000));
+}
+function due(){ /* 今日の設定時刻を過ぎていて、まだ表示・完了していない（午前4時まで） */
+  if(!RM.on)return false;var now=new Date(),p=RM.t.split(":"),t=new Date();t.setHours(+p[0],+p[1],0,0);
+  if(now.getHours()<4){t.setDate(t.getDate()-1)}
+  if(RM.days.indexOf(t.getDay())<0)return false;
+  return now>=t&&(now-t)<8*3600e3&&RM.last!==dayKey(t)
+}
+function fire(){
+  RM.snooze=0;var p=RM.t.split(":"),t=new Date();if(t.getHours()<4)t.setDate(t.getDate()-1);RM.last=dayKey(t);saveRm();
+  showPop();notify();schedule();
+}
+function notify(){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  var st=ckState(),c=countSc(scById("sleep"),st);
+  var title="🌙 就寝前の戸じまりチェック",body="玄関・窓・勝手口の鍵をかけましょう（"+c.d+"/"+c.n+" 確認済み）";
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification(title,{body:body,icon:"icon-192.png",badge:"icon-192.png",tag:"sleep-check",renotify:true,requireInteraction:true,data:{url:"./#check=sleep"}})}).catch(function(){try{new Notification(title,{body:body,icon:"icon-192.png"})}catch(e){}})}
+  else{try{new Notification(title,{body:body,icon:"icon-192.png"})}catch(e){}}
+}
+function chime(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var a=new A(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.type="sine";[880,660,880].forEach(function(f,i){o.frequency.setValueAtTime(f,a.currentTime+i*.25)});g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.8);o.start();o.stop(a.currentTime+.85)}catch(e){}}
+function renderPop(){var st=ckState(),sc=scById("sleep"),c=countSc(sc,st);
+  $("popProg").innerHTML='<div class="prog"><div class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="'+c.n+'" aria-valuenow="'+c.d+'" aria-label="完了した項目"><i style="width:'+(c.n?Math.round(c.d/c.n*100):0)+'%"></i></div><b>'+c.d+'/'+c.n+'</b></div>';
+  $("popBody").innerHTML=listHTML(sc,st,"p-")}
+var popLast;
+function showPop(){popLast=document.activeElement;renderPop();$("remPop").hidden=false;$("remBg").classList.add("on");chime();setTimeout(function(){$("popDone").focus()},60)}
+function hidePop(){$("remPop").hidden=true;$("remBg").classList.remove("on");if(popLast&&document.contains(popLast))popLast.focus()}
+$("popBody").addEventListener("change",onCk);
+$("popDone").onclick=function(){var st=ckState(),c=countSc(scById("sleep"),st);hidePop();toast(c.d===c.n?"戸じまり完了です。おやすみなさい":"チェックを閉じました（"+c.d+"/"+c.n+"）")};
+$("popLater").onclick=function(){RM.snooze=Date.now()+10*60e3;saveRm();hidePop();schedule();toast("10分後にもう一度お知らせします")};
+$("popRead").onclick=function(){var sc=scById("sleep"),st=ckState(),it=[{el:null,t:"就寝前の戸じまりチェックです。"}];items(sc).forEach(function(g){g.i.forEach(function(x){if(!st.sleep.c[x.k])it.push({el:null,t:x.t.replace(/た$/,"ましたか")+"。"})})});if(it.length===1)it.push({el:null,t:"すべて確認できています。おやすみなさい。"});start(it,"就寝前チェック")};
+$("remPop").addEventListener("keydown",function(e){if(e.key==="Escape")hidePop();if(e.key==="Tab"){var f=$("remPop").querySelectorAll("button,input"),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+/* 設定UI */
+function syncRm(){
+  $("remOn").checked=RM.on;$("remTime").value=RM.t;
+  document.querySelectorAll("#remDays button").forEach(function(b){b.setAttribute("aria-pressed",RM.days.indexOf(+b.dataset.d)>=0?"true":"false")});
+  var np=$("remNotif"),nt=$("remNotifT");
+  if(!("Notification" in window)){np.hidden=true;nt.textContent="この画面ではシステムの通知が使えません。アプリを開いている間はポップアップでお知らせします。"}
+  else if(Notification.permission==="granted"){np.hidden=true;nt.textContent="✅ 通知は許可されています"}
+  else if(Notification.permission==="denied"){np.hidden=true;nt.textContent="通知がブロックされています。ブラウザの設定から、このサイトの通知を許可してください。"}
+  else{np.hidden=false;nt.textContent=""}
+  schedule();
+}
+$("remOn").onchange=function(){RM.on=this.checked;RM.last=RM.on?(due()?"":RM.last):RM.last;saveRm();syncRm();toast(RM.on?"リマインドをオンにしました":"リマインドをオフにしました");if(RM.on&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(syncRm)};
+$("remTime").onchange=function(){if(/^\d{1,2}:\d{2}$/.test(this.value)){RM.t=this.value;RM.last="";RM.snooze=0;saveRm();syncRm();toast("お知らせの時刻を"+RM.t+"にしました")}};
+$("remDays").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(!b)return;var d=+b.dataset.d,i=RM.days.indexOf(d);if(i>=0)RM.days.splice(i,1);else RM.days.push(d);saveRm();syncRm()});
+$("remNotif").onclick=function(){if("Notification" in window)Notification.requestPermission().then(function(p){syncRm();toast(p==="granted"?"通知を許可しました":"通知は許可されませんでした")})};
+$("remTest").onclick=function(){showPop();notify()};
+$("remIcs").onclick=function(){
+  var p=RM.t.split(":"),n=new Date();n.setHours(+p[0],+p[1],0,0);if(n<new Date())n.setDate(n.getDate()+1);
+  function f(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00"}
+  var e=new Date(n.getTime()+5*60e3),url=location.href.split("#")[0]+"#check=sleep",BY=["SU","MO","TU","WE","TH","FR","SA"];
+  var days=RM.days.slice().sort().map(function(d){return BY[d]}).join(",")||"SU,MO,TU,WE,TH,FR,SA";
+  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//DWA//crime-risk//JA","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:sleep-check-"+Date.now()+"@bousai0111.info","DTSTAMP:"+f(new Date()),"DTSTART:"+f(n),"DTEND:"+f(e),"RRULE:FREQ=WEEKLY;BYDAY="+days,"SUMMARY:🌙 就寝前の戸じまりチェック","DESCRIPTION:玄関・窓・勝手口・浴室・トイレの鍵、二重施錠とチェーン、スマホの充電、懐中電灯、防犯ブザーを確認しましょう。\\nチェックリスト："+url,"URL:"+url,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:就寝前の戸じまりチェック","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="shushin-check.ics";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+  toast("カレンダー用のファイルを保存しました。開いて登録してください");
+};
+document.addEventListener("visibilitychange",function(){if(!document.hidden){if(due())fire();else schedule()}});
+function openFromHash(){if(/check=sleep/.test(location.hash)){CS="sleep";renderCk();showPop();history.replaceState(null,"",location.pathname+location.search+"#secCheck")}}
+window.addEventListener("hashchange",openFromHash);
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="open-check"){CS="sleep";renderCk();showPop()}});
+renderCk();syncRm();
+if(/check=sleep/.test(location.hash))setTimeout(openFromHash,300);else if(due())setTimeout(fire,800);
 
 /* ===== ヘッダー共通 ===== */
 var th=gs("risk-theme");if(!th&&matchMedia("(prefers-color-scheme: dark)").matches)th="dark";if(th)root.setAttribute("data-theme",th);
