@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>いまの犯罪リスク（DWA防災情報センター）</title>
+<meta name="description" content="いまの時間・これからの時間・場所ごとの犯罪の多さを5段階で表示し、2タップで対策がわかる防犯ツール。警察庁「犯罪統計書 令和7年」の時間帯・曜日・場所の統計にもとづきます。">
+<meta name="theme-color" content="#0b4f9c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="犯罪リスク">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+
+:root{
+  --fs:1;
+  --bg:#f7f7f5;--surface:#ffffff;--surface2:#eef0f3;--ink:#111418;--ink2:#3d434b;--line:#c9ced6;
+  --accent:#0b4f9c;--accent-ink:#ffffff;--focus:#c2410c;--warn-bg:#fff4d6;--warn-ink:#5a3b00;
+  --sea:#dce8f3;--land:#ffffff;--landline:#8f99a6;
+  --c-robbery:#0072B2;--c-injury:#B86E00;--c-murder:#C23B00;--c-theft:#00785A;--c-arson:#A8437F;--c-attempt:#3E7FB0;--c-burglary:#7A4E2D;
+  --st-done:#1a6b36;--st-part:#8a5a00;--st-open:#a3261b;
+  --shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06);
+}
+[data-theme="dark"]{
+  --bg:#111317;--surface:#1b1e24;--surface2:#262a32;--ink:#f1f3f6;--ink2:#c4cad3;--line:#4a515c;
+  --accent:#7db7ff;--accent-ink:#0b1220;--focus:#ffb070;--warn-bg:#3a2e10;--warn-ink:#ffe3a3;
+  --sea:#17222f;--land:#2b313a;--landline:#6d7785;
+  --c-robbery:#56B4E9;--c-injury:#E69F00;--c-murder:#FF7A45;--c-theft:#35C29A;--c-arson:#E58CC0;--c-attempt:#9AC7EA;--c-burglary:#D9A066;
+  --st-done:#6fd28f;--st-part:#f2c35b;--st-open:#ff8a7d;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+[data-contrast="high"]{--ink2:var(--ink);--line:var(--ink);--landline:var(--ink)}
+*{box-sizing:border-box}
+html{font-size:calc(17px * var(--fs));scroll-behavior:smooth;scroll-padding-top:5.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;line-height:1.8;letter-spacing:.02em}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:.5rem;top:-4rem;background:var(--accent);color:var(--accent-ink);padding:.6rem 1rem;border-radius:6px;z-index:100;font-weight:700}
+.skip:focus{top:.5rem}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== header ===== */
+.topbar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:2px solid var(--line);box-shadow:var(--shadow)}
+.tb-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:.5rem;padding:.45rem .75rem;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.02rem;margin-right:auto;display:flex;align-items:center;gap:.45rem;color:var(--ink);text-decoration:none;line-height:1.3}
+.brand .logo{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:1rem}
+.tb-btns{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
+.tbtn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:inherit;font-size:.82rem;cursor:pointer}
+.tbtn:hover{background:var(--surface2)}
+.tbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tbtn .i{font-size:1.05rem;line-height:1}
+.tb-sz{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.tb-sz button{min-height:41px;min-width:40px;border:0;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;padding:0 .5rem}
+.tb-sz button+button{border-left:1.5px solid var(--line)}
+.tb-sz button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tb-sz .lab{font-size:.75rem;padding:0 .45rem;display:flex;align-items:center;background:var(--surface2)}
+@media (max-width:760px){html{scroll-padding-top:7.5rem}.tbtn .t{display:none}.tbtn.menu .t{display:inline}.brand{font-size:.92rem;flex:1 1 0;order:0}.tbtn.menu{order:1}.tb-btns{order:2}.tb-btns{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.tbtn,.tb-sz{flex:0 0 auto}.tbtn{min-width:42px;padding:.2rem .45rem}.tb-sz .lab{display:none}.tb-sz button{min-width:36px}}
+
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(360px,92vw);background:var(--surface);z-index:61;transform:translateX(102%);transition:transform .25s;display:flex;flex-direction:column;border-left:2px solid var(--line);overflow-y:auto}
+.drawer.on{transform:none}
+.drawer>*{flex-shrink:0}
+.drawer[hidden]{display:flex;visibility:hidden}
+.dr-h{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;border-bottom:1.5px solid var(--line)}
+.dr-h h2{margin:0;font-size:1.05rem}
+.mi{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;min-height:48px;padding:.65rem 1rem;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+.mi:hover{background:var(--surface2)}
+.mi small{color:var(--ink2);font-size:.78rem}
+.dr-sec{padding:.6rem 1rem .2rem;font-size:.78rem;font-weight:700;color:var(--ink2);background:var(--surface2)}
+
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:10px;z-index:80;transition:transform .25s;max-width:90vw;font-weight:700}
+.toast.show{transform:translate(-50%,0)}
+.toast:empty{display:none}
+.drawer>*{flex-shrink:0}
+main{max-width:1000px;margin:0 auto;padding:1rem .9rem 3rem}
+h1{font-size:1.55rem;line-height:1.4;margin:.6rem 0 .3rem}
+h2{font-size:1.3rem;line-height:1.4;margin:0 0 .5rem;padding-left:.6rem;border-left:6px solid var(--accent)}
+h2:focus{outline:none}
+h3{font-size:1.08rem;margin:0 0 .4rem}
+.lead{color:var(--ink2);margin:.2rem 0 1rem}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:1rem 1.1rem;box-shadow:var(--shadow)}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:.65rem .9rem;font-size:.9rem}
+.priv{display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--st-done);border-radius:10px;padding:.6rem .9rem;margin-bottom:1rem}
+
+/* ===== risk tool ===== */
+:root{
+  --l1:#1a7f37;--l2:#5f8f12;--l3:#b98900;--l4:#d0590c;--l5:#c0262d;
+  --l1i:#fff;--l2i:#fff;--l3i:#1a1400;--l4i:#fff;--l5i:#fff;
+}
+[data-theme="dark"]{
+  --l1:#3fb760;--l2:#9bc93a;--l3:#f2c230;--l4:#ff8a3d;--l5:#ff5a5f;
+  --l1i:#06180b;--l2i:#101804;--l3i:#1a1400;--l4i:#1d0a00;--l5i:#1d0002;
+}
+main{max-width:1000px;margin:0 auto;padding:.8rem .9rem 3rem}
+h1{font-size:1.35rem;line-height:1.4;margin:.4rem 0 .2rem}
+h2{font-size:1.15rem;line-height:1.4;margin:0 0 .5rem;padding-left:.6rem;border-left:6px solid var(--accent)}
+.lead{color:var(--ink2);margin:.1rem 0 .8rem;font-size:.92rem}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:1rem 1.1rem;box-shadow:var(--shadow);margin-bottom:1rem}
+section{margin-bottom:1.1rem}
+
+/* time chips */
+.when{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .4rem;scrollbar-width:thin}
+.chip{flex:0 0 auto;min-height:46px;padding:.2rem .9rem;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.custom{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.3rem;font-size:.9rem}
+.custom select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:.1rem .4rem}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;border-width:3px;position:relative;overflow:hidden}
+.hero .top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.hero .pl{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:.4rem}
+.hero .pl .ic{font-size:1.6rem}
+.hero .tm{margin-left:auto;font-size:.95rem;color:var(--ink2);font-weight:700}
+.meter{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.meter svg{width:min(260px,62vw);height:auto;flex:0 0 auto}
+.lvtxt{flex:1 1 180px;min-width:0}
+.badge{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .9rem;border-radius:12px;font-weight:700;font-size:1.35rem;line-height:1.3}
+.badge .sym{font-size:1.25rem}
+.lv1{background:var(--l1);color:var(--l1i)}.lv2{background:var(--l2);color:var(--l2i)}.lv3{background:var(--l3);color:var(--l3i)}.lv4{background:var(--l4);color:var(--l4i)}.lv5{background:var(--l5);color:var(--l5i)}
+.bd1{border-color:var(--l1)!important}.bd2{border-color:var(--l2)!important}.bd3{border-color:var(--l3)!important}.bd4{border-color:var(--l4)!important}.bd5{border-color:var(--l5)!important}
+.why{margin:.5rem 0 0;font-size:.95rem}
+.why b{font-size:1.05rem}
+.bigbtn{width:100%;min-height:60px;border-radius:14px;border:0;font:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+.bigbtn:active{transform:scale(.99)}
+.pulse{animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--l5) 35%,transparent)}}
+
+/* places */
+.places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+@media (max-width:640px){.places{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pt{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;min-height:96px;padding:.55rem .65rem .5rem;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+.pt[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.pt .ic{font-size:1.5rem;line-height:1}
+.pt .nm{font-weight:700;font-size:.95rem;line-height:1.3}
+.pt .lv{margin-top:auto;font-size:.82rem;font-weight:700;padding:.05rem .5rem;border-radius:8px}
+.pt .bar{position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:10px 0 0 10px}
+
+/* 24h strip */
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.cell{min-height:58px;border:0;border-radius:7px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px 0;line-height:1.15}
+.cell .s{font-size:.95rem}
+.cell .h{font-size:.68rem;font-weight:700}
+.cell[aria-current="true"]{outline:3px solid var(--ink);outline-offset:1px}
+.axis{display:flex;justify-content:space-between;font-size:.75rem;color:var(--ink2);margin-top:.25rem}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;font-size:.8rem}
+.legend span{padding:.1rem .5rem;border-radius:8px;font-weight:700}
+
+/* week heat */
+.heat{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:.72rem}
+.heat th{font-weight:700;color:var(--ink2);padding:0}
+.heat th.r{width:2.2rem;text-align:center}
+.heat td{height:30px;border-radius:5px;text-align:center;padding:0;font-size:.8rem;cursor:pointer}
+.heat td.cur{outline:3px solid var(--ink);outline-offset:-1px}
+
+/* threats */
+.thr{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.35rem}
+.thr li{display:grid;grid-template-columns:7.2rem minmax(0,1fr) 3rem;gap:.5rem;align-items:center;font-size:.9rem}
+.thr .tb{height:14px;border-radius:7px;background:var(--surface2);overflow:hidden}
+.thr .tb i{display:block;height:100%;background:var(--accent)}
+.thr .pc{text-align:right;font-weight:700}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--surface);z-index:71;border-radius:18px 18px 0 0;border-top:4px solid var(--accent);transform:translateY(105%);transition:transform .25s;padding:0 1rem 1.6rem;max-width:760px;margin:0 auto}
+.sheet.on{transform:none}
+.sheet[hidden]{display:block;visibility:hidden}
+.sh-h{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;gap:.5rem;padding:.8rem 0 .6rem;border-bottom:1.5px solid var(--line);z-index:1}
+.sh-h h2{margin:0;flex:1;font-size:1.1rem}
+.grab{width:46px;height:5px;border-radius:3px;background:var(--line);margin:.5rem auto 0}
+.ms{margin:.9rem 0 0}
+.ms h3{display:flex;align-items:center;gap:.4rem;font-size:1.02rem;margin:0 0 .3rem}
+.ms .fact{font-size:.85rem;color:var(--ink2);margin:0 0 .35rem}
+.ms ol{margin:0;padding-left:1.4rem}
+.ms li{margin:.25rem 0}
+.ms li b{color:var(--ink)}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem}
+.call{min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;font-weight:700;border:2px solid var(--l5);color:var(--l5);background:var(--surface)}
+.call.p{background:var(--l5);color:var(--l5i)}
+.call small{font-size:.72rem;font-weight:400}
+details.always{margin-top:1rem;border:1.5px solid var(--line);border-radius:12px;padding:.2rem .9rem}
+details.always summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+
+/* install */
+.inst{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.inst p{margin:0;flex:1 1 240px;font-size:.9rem}
+.btn{min-height:50px;padding:.3rem 1.1rem;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--accent);background:var(--surface);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.ios{font-size:.88rem;background:var(--surface2);border-radius:10px;padding:.6rem .8rem;margin-top:.6rem}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:.65rem .9rem;font-size:.88rem}
+.small{font-size:.85rem;color:var(--ink2)}
+footer{border-top:2px solid var(--line);background:var(--surface);padding:1.4rem .9rem 2rem;font-size:.9rem}
+footer .in{max-width:1000px;margin:0 auto}
+.totop{position:fixed;right:1rem;bottom:1rem;z-index:40;min-height:48px;min-width:48px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow)}
+.off{display:none;position:fixed;left:0;right:0;top:0;z-index:90;background:var(--ink);color:var(--bg);text-align:center;font-size:.8rem;padding:.2rem}
+body.offline .off{display:block}
+@media (display-mode:standalone){.inst-card{display:none}}
+#privacy h3{font-size:1rem;margin:1rem 0 .2rem}
+#privacy p,#privacy li{font-size:.92rem}
+footer a{margin-right:.4rem}
+/* 緊急通報バー */
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;max-width:1200px;margin:0 auto;padding:0 .75rem .5rem}
+.sosb{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:50px;border-radius:12px;text-decoration:none;font-weight:700;color:#fff;box-shadow:var(--shadow);line-height:1.2}
+.sosb .si{font-size:1.3rem}
+.sosb .sn{font-size:1.25rem;letter-spacing:.04em}
+.sosb .sd{font-size:.8rem;font-weight:700;opacity:.95}
+.s110{background:#c0262d}
+.s119{background:#b34700}
+.sosb:active{transform:scale(.98)}
+[data-theme="dark"] .s110{background:#d6333b}
+[data-theme="dark"] .s119{background:#c75500}
+[data-contrast="high"] .sosb{outline:2px solid var(--ink);outline-offset:-2px}
+@media (max-width:380px){.sosb .sd{display:none}}
+html{scroll-padding-top:9rem}
+@media (max-width:760px){html{scroll-padding-top:11.5rem}}
+.sheet{z-index:71}
+/* 読み上げ */
+.tf{border:0;margin:.9rem 0 0;padding:0}
+.tf legend{font-weight:700;margin-bottom:.4rem;padding:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.45rem}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;min-height:58px;padding:.45rem .7rem;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opt small{font-size:.75rem;color:var(--ink2)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.opt[aria-pressed="true"] small{color:var(--accent-ink)}
+.seg2,.seg3{display:grid;gap:.4rem}
+.seg2{grid-template-columns:1fr 1fr}.seg3{grid-template-columns:1fr 1fr 1fr;margin-bottom:.5rem}
+.seg2 button,.seg3 button{min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.seg2 button[aria-pressed="true"],.seg3 button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+#ttsRate{width:100%;height:40px;accent-color:var(--accent)}
+#ttsRateO{font-weight:700;color:var(--accent);margin-left:.3rem}
+.vsel{margin-top:.4rem}.vsel summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.9rem}
+.vsel select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;min-height:44px}
+.tctl{margin-top:1rem}
+.player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(.8rem + env(safe-area-inset-bottom));z-index:75;display:flex;align-items:center;gap:.4rem;background:var(--ink);color:var(--bg);border-radius:999px;padding:.35rem .4rem .35rem 1rem;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:94vw}
+.player[hidden]{display:none}
+.pl-t{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.pbtn{min-width:48px;min-height:48px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.reading{outline:4px solid var(--l3)!important;outline-offset:3px;border-radius:8px;background:color-mix(in srgb,var(--l3) 14%,transparent)}
+body.tapmode main *{cursor:pointer}
+body.tapmode main{outline:3px dashed var(--accent);outline-offset:4px}
+.vsel summary{list-style:none;color:var(--accent);font-weight:700}
+.vsel summary::-webkit-details-marker{display:none}
+.vsel summary::before{content:"▸";margin-right:.35rem}
+.vsel[open] summary::before{content:"▾"}
+
+</style>
+</head>
+<body>
+<div class="off" role="status">オフラインです（統計は端末内のデータで表示しています）</div>
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="topbar" role="banner">
+  <div class="tb-in">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true">🕒</span><span>いまの犯罪リスク</span></a>
+    <div class="tb-btns" role="toolbar" aria-label="ページの操作">
+      <button class="tbtn" id="abReload" type="button"><span class="i" aria-hidden="true">🔄</span><span class="t">更新</span></button>
+      <button class="tbtn" id="abShare" type="button"><span class="i" aria-hidden="true">📤</span><span class="t">共有</span></button>
+      <button class="tbtn" id="abLink" type="button"><span class="i" aria-hidden="true">🔗</span><span class="t">リンク</span></button>
+      <button class="tbtn" id="abTts" type="button" aria-haspopup="dialog" aria-controls="tts"><span class="i" aria-hidden="true">🔊</span><span class="t">読み上げ</span></button>
+      <button class="tbtn" id="abTheme" type="button" aria-pressed="false"><span class="i" id="thI" aria-hidden="true">🌙</span><span class="t" id="thT">ダーク</span></button>
+      <div class="tb-sz" role="group" aria-label="文字の大きさ">
+        <span class="lab" aria-hidden="true">文字</span>
+        <button type="button" data-z="s" aria-pressed="false" aria-label="文字 小">小</button>
+        <button type="button" data-z="m" aria-pressed="true" aria-label="文字 中">中</button>
+        <button type="button" data-z="l" aria-pressed="false" aria-label="文字 大">大</button>
+      </div>
+    </div>
+    <button class="tbtn menu" id="abMenu" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><span class="i" aria-hidden="true">☰</span><span class="t">メニュー</span></button>
+  </div>
+  <nav class="sos" aria-label="緊急通報">
+    <a class="sosb s110" href="tel:110" aria-label="110番に電話する（事件・事故）"><span class="si" aria-hidden="true">🚓</span><span class="sn">110番</span><span class="sd">事件・事故</span></a>
+    <a class="sosb s119" href="tel:119" aria-label="119番に電話する（火事・救急）"><span class="si" aria-hidden="true">🚑</span><span class="sn">119番</span><span class="sd">火事・救急</span></a>
+  </nav>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drT" hidden>
+  <div class="dr-h"><h2 id="drT" style="border:0;padding:0">メニュー</h2><button class="tbtn" id="mnuX" type="button" aria-label="メニューを閉じる"><span aria-hidden="true">✕</span><span class="t">閉じる</span></button></div>
+  <div class="dr-sec">リスクを見る</div>
+  <button class="mi" id="mNow" type="button">🕒 いまのリスク<small>現在時刻・選んだ場所の危険度</small></button>
+  <a class="mi" href="#secWhen">⏩ これからの時間<small>1時間後・今夜・明日の朝など</small></a>
+  <a class="mi" href="#secPlace">📍 場所ごとのリスク<small>8つの場所を一覧で比べる</small></a>
+  <a class="mi" href="#secDay">📊 24時間・1週間の危険度<small>色と記号のカレンダー</small></a>
+  <div class="dr-sec">関連リンク</div>
+  <a class="mi" href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener">🛒 犯罪統計から選ぶ 防犯グッズ リンク集<small>「どこから・どうやって入られるか」に合わせて選ぶ（別ページ）</small></a>
+  <a class="mi" href="https://bousai0111.info/Manual.html#guard" target="_blank" rel="noopener">🚨 緊急対応マニュアル<small>もしものときの行動（別ページ）</small></a>
+  <div class="dr-sec">その他</div>
+  <a class="mi" href="#secInstall">📲 ホーム画面に追加<small>アプリとして使う方法</small></a>
+  <a class="mi" href="#about">ℹ️ このツールについて<small>危険度の決め方・データの出典・注意</small></a>
+  <a class="mi" href="#privacy">🔒 プライバシーポリシー<small>情報の取り扱い</small></a>
+  <a class="mi" href="#operator">👤 運営者情報<small>DWA防災情報センター</small></a>
+  <div class="dr-sec">表示</div>
+  <button class="mi" id="mTts" type="button">🔊 読み上げ<small>男性・女性の声、速さ、読む範囲を選べます</small></button>
+  <button class="mi" id="mContrast" type="button" aria-pressed="false">◐ ハイコントラスト<small>文字と線をはっきり表示</small></button>
+</div>
+<p class="vh" id="live" aria-live="polite"></p>
+
+<main id="main" tabindex="-1">
+<div id="top"></div>
+<h1>いまの犯罪リスク</h1>
+<p class="lead">①場所を選ぶ　②「対策を見る」を押す。この2タップで、いまの時間に多い犯罪と対策が分かります。</p>
+
+<section id="secWhen" aria-labelledby="whenT">
+  <h2 id="whenT" class="vh">時間を選ぶ</h2>
+  <div class="when" role="group" aria-label="時間を選ぶ">
+    <button type="button" class="chip" data-k="now" aria-pressed="true">🕒 いま</button>
+    <button type="button" class="chip" data-k="h1" aria-pressed="false">1時間後</button>
+    <button type="button" class="chip" data-k="h3" aria-pressed="false">3時間後</button>
+    <button type="button" class="chip" data-k="h6" aria-pressed="false">6時間後</button>
+    <button type="button" class="chip" data-k="tonight" aria-pressed="false">🌆 今夜22時</button>
+    <button type="button" class="chip" data-k="late" aria-pressed="false">🌙 深夜3時</button>
+    <button type="button" class="chip" data-k="morning" aria-pressed="false">🌅 明日の朝7時</button>
+    <button type="button" class="chip" data-k="noon" aria-pressed="false">☀️ 昼11時</button>
+  </div>
+  <div class="custom"><label for="selD">日時を指定：</label><select id="selD"></select><label for="selH" class="vh">時刻</label><select id="selH"></select><button type="button" class="btn" id="goPick">表示</button></div>
+</section>
+
+<section class="card hero" id="hero" aria-labelledby="heroPl" aria-live="polite">
+  <div class="top"><div class="pl" id="heroPl"></div><div class="tm" id="heroTm"></div></div>
+  <div class="meter"><div id="gauge"></div><div class="lvtxt" id="heroLv"></div></div>
+  <button type="button" class="bigbtn" id="openM"></button>
+  <div><p class="small" style="margin:.2rem 0 0">この時間の犯罪の内訳（人への危険が大きい犯罪を重く数えています）</p><ul class="thr" id="thr"></ul></div>
+</section>
+
+<section id="secPlace" aria-labelledby="plT">
+  <h2 id="plT">① 場所を選ぶ<span class="small" style="font-weight:400">（色＝選んだ時間の危険度）</span></h2>
+  <div class="places" id="places"></div>
+  <div class="legend" aria-label="危険度の凡例"><span class="lv1">◎ 低い</span><span class="lv2">○ やや低い</span><span class="lv3">△ ふつう</span><span class="lv4">▲ 高い</span><span class="lv5">⚠ とても高い</span></div>
+</section>
+
+<section class="card" id="secDay" aria-labelledby="stripT">
+  <h2 id="stripT"></h2>
+  <p class="small" style="margin-top:0">マスを押すと、その時間のリスクと対策を表示します。</p>
+  <div class="strip" id="strip"></div>
+  <div class="axis" aria-hidden="true"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>
+  <p class="small" id="stripNote" style="margin:.5rem 0 0"></p>
+</section>
+
+<section class="card" aria-labelledby="heatT">
+  <h2 id="heatT"></h2>
+  <table class="heat" id="heat"></table>
+  <p class="small" id="cnt" style="margin:.6rem 0 0"></p>
+</section>
+
+<section class="card inst-card" id="secInstall" aria-labelledby="instT">
+  <h2 id="instT">📲 ホーム画面に追加して、アプリとして使う</h2>
+  <div class="inst"><p>追加すると、アイコンをタップするだけで「いまのリスク」が開きます。通信がなくても使えます。</p><button type="button" class="btn primary" id="instBtn" hidden>ホーム画面に追加</button></div>
+  <div class="ios" id="iosTip" hidden><b>iPhone・iPad（Safari）</b>：画面下の <span aria-label="共有">共有ボタン（□に↑）</span> → 「ホーム画面に追加」 → 「追加」</div>
+  <div class="ios" id="andTip" hidden><b>Android（Chrome）</b>：上のボタン、または右上の「︙」 → 「ホーム画面に追加」または「アプリをインストール」<br><b>パソコン（Chrome・Edge）</b>：アドレスバー右の「インストール」アイコン</div>
+</section>
+
+<section class="card" id="about" aria-labelledby="abT">
+  <h2 id="abT">ℹ️ このツールについて</h2>
+  <p><b>危険度の決め方</b>：警察庁「犯罪統計書 令和7年の犯罪」の、罪種ごとの<b>発生時間帯（2時間ごと）</b>・<b>曜日</b>・<b>発生場所</b>の件数から計算しています。場所ごとに、そこで起きる罪種の件数 × 時間帯の割合 × 曜日の割合を足し合わせ、<b>その場所の1週間の平均と比べて</b>5段階にしました（平均の0.55倍未満＝低い、0.85倍未満＝やや低い、1.2倍未満＝ふつう、1.6倍未満＝高い、それ以上＝とても高い）。</p>
+  <p>人に危害が及ぶおそれが大きい犯罪は重く数えています（強盗×5、放火×3、忍込み・居空き・ひったくり×2、そのほか×1）。</p>
+  <p class="note"><b>ご注意</b>：全国の統計から見た「起きやすい時間帯」の目安です。お住まいの地域の実際の危険を示すものではありません。また、時間帯の割合は罪種全体の傾向を使っており、場所ごとの時間帯の違いまでは反映していません。危険度が「低い」時間でも犯罪は起きます。いつもの対策を続けてください。</p>
+  <p class="small">位置情報や入力内容はどこにも送信しません。端末に保存するのは、選んだ場所と表示の設定だけです。</p>
+  <p class="small">出典：<a href="https://www.npa.go.jp/toukei/soubunkan/R07/R07hanzaitoukei.htm" target="_blank" rel="noopener">警察庁「犯罪統計書 令和7年の犯罪」</a>（時間帯別・曜日別・場所別の認知件数）／<a href="https://www.npa.go.jp/safetylife/seianki26/top.html" target="_blank" rel="noopener">警察庁「住まいる防犯110番」</a></p>
+</section>
+
+<section class="card" id="privacy" aria-labelledby="pvT">
+  <h2 id="pvT">🔒 プライバシーポリシー</h2>
+  <p class="small" style="margin-top:0">制定日：2026年11月29日　運営者：古谷浩二（DWA防災情報センター）</p>
+  <h3>1. 集める情報</h3>
+  <p>このツールは、氏名・住所・メールアドレス・電話番号・位置情報など、個人を特定できる情報を集めません。会員登録やログインもありません。</p>
+  <h3>2. 端末に保存する情報</h3>
+  <p>使いやすくするため、次の設定だけをお使いの端末の中（ブラウザのローカルストレージ）に保存します。運営者を含め、外部に送信されることはありません。</p>
+  <ul>
+    <li>最後に選んだ場所（例：自宅（一戸建て））</li>
+    <li>表示の設定（ダーク表示、文字の大きさ、ハイコントラスト）</li>
+  </ul>
+  <p>また、通信がなくても使えるように、ページとアイコンをブラウザのキャッシュに保存します（サービスワーカー）。危険度の計算はすべて端末の中で行います。</p>
+  <p>これらは、ブラウザの「サイトデータの削除」や、ホーム画面のアプリの削除で消すことができます。</p>
+  <h3>3. アクセス解析・広告・Cookie</h3>
+  <p>このツールでは、アクセス解析ツールや広告配信、Cookie（クッキー）を使用していません。</p>
+  <h3>4. 外部サービスへの接続</h3>
+  <ul>
+    <li><b>Googleフォント</b>：文字を読みやすく表示するため、Google社の「Google Fonts」から書体を読み込みます。このとき、お使いの端末のIPアドレスなどがGoogle社に送られることがあります（<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Googleのプライバシーポリシー</a>）。</li>
+    <li><b>公開サーバー</b>：このツールを置いているホスティングサービス（GitHub Pagesなど）は、安全な運用のために、アクセスしたIPアドレスなどを記録することがあります。運営者はその記録を利用しません。</li>
+  </ul>
+  <h3>5. 外部リンク</h3>
+  <p>メニューやページ内のリンク先（防犯グッズ リンク集、緊急対応マニュアル、警察庁のページ、電話の発信など）は、それぞれのサイトや事業者の方針で情報が扱われます。防犯グッズ リンク集には、Amazonアソシエイト・プログラムによる紹介リンクが含まれます。リンク先での購入や情報の扱いについては、各サイトのポリシーをご確認ください。</p>
+  <h3>6. 免責</h3>
+  <p>表示する危険度は、全国の統計にもとづく目安です。特定の場所や時間の安全を保証するものではありません。このツールの利用によって生じた損害について、運営者は責任を負いかねます。</p>
+  <h3>7. 改定とお問い合わせ</h3>
+  <p>このポリシーは、必要に応じて改定し、このページでお知らせします。お問い合わせは <a href="mailto:dwa8791@bousai0111.info">dwa8791@bousai0111.info</a> までお願いします。</p>
+</section>
+</main>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh-h"><h2 id="shT"></h2><button class="tbtn" id="shX" type="button" aria-label="対策を閉じる"><span aria-hidden="true">✕</span><span class="t">閉じる</span></button></div>
+  <div id="shB"></div>
+</div>
+
+<div class="sheet-bg" id="ttsBg"></div>
+<div class="sheet" id="tts" role="dialog" aria-modal="true" aria-labelledby="ttsT" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh-h"><h2 id="ttsT">🔊 読み上げ</h2><button class="tbtn" id="ttsX" type="button" aria-label="読み上げの設定を閉じる"><span aria-hidden="true">✕</span><span class="t">閉じる</span></button></div>
+  <p class="note" id="ttsNo" hidden>この端末・ブラウザは読み上げに対応していません。最新のChrome・Safari・Edgeでお試しください。</p>
+  <fieldset class="tf"><legend>① 読む範囲</legend>
+    <div class="opts" id="ttsScope">
+      <button type="button" class="opt" data-sc="sum" aria-pressed="true"><b>⏱ いまのリスク</b><small>危険度と注意する犯罪の要点</small></button>
+      <button type="button" class="opt" data-sc="meas" aria-pressed="false"><b>🛡️ 対策</b><small>選んだ場所・時間の対策</small></button>
+      <button type="button" class="opt" data-sc="all" aria-pressed="false"><b>📄 画面全体</b><small>上から順にすべて</small></button>
+      <button type="button" class="opt" data-sc="sel" aria-pressed="false"><b>✏️ 選んだ文字</b><small>長押しで選んだ部分</small></button>
+      <button type="button" class="opt" data-sc="tap" aria-pressed="false"><b>👆 タップした所</b><small>読みたい所を次にタップ</small></button>
+    </div>
+  </fieldset>
+  <fieldset class="tf"><legend>② 声</legend>
+    <div class="seg2" id="ttsGender">
+      <button type="button" data-g="f" aria-pressed="true">👩 女性の声</button>
+      <button type="button" data-g="m" aria-pressed="false">👨 男性の声</button>
+    </div>
+    <p class="small" id="ttsVinfo" style="margin:.3rem 0 0"></p>
+    <details class="vsel"><summary>声の種類をくわしく選ぶ</summary><label for="ttsVoice" class="vh">声の種類</label><select id="ttsVoice"></select></details>
+  </fieldset>
+  <fieldset class="tf"><legend>③ 速さ <output id="ttsRateO">1.0倍</output></legend>
+    <div class="seg3" id="ttsRateP">
+      <button type="button" data-r="0.7">🐢 ゆっくり</button>
+      <button type="button" data-r="1">ふつう</button>
+      <button type="button" data-r="1.4">🐇 はやく</button>
+    </div>
+    <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1" aria-label="読み上げの速さ（0.5倍から2倍）">
+  </fieldset>
+  <div class="tctl">
+    <button type="button" class="bigbtn" id="ttsPlay"><span aria-hidden="true">▶</span> 読み上げる</button>
+  </div>
+</div>
+<div class="player" id="player" hidden role="region" aria-label="読み上げ中">
+  <span class="pl-t" id="plT">読み上げ中…</span>
+  <button type="button" class="pbtn" id="plPause" aria-label="一時停止">⏸</button>
+  <button type="button" class="pbtn" id="plStop" aria-label="読み上げを止める">⏹</button>
+</div>
+
+<footer id="operator">
+  <div class="in">
+    <p><strong>運営者</strong>：古谷浩二（DWA防災情報センター）<br>
+    <strong>連絡先</strong>：<a href="mailto:dwa8791@bousai0111.info">dwa8791@bousai0111.info</a><br>
+    <strong>note</strong>：<a href="https://lit.link/8791-0111" target="_blank" rel="noopener">https://lit.link/8791-0111</a></p>
+    <p><a href="#privacy">プライバシーポリシー</a>　<a href="https://mkms0822-ops.github.io/bouhan-goods-amazon-link/" target="_blank" rel="noopener">防犯グッズ リンク集</a>　<a href="https://bousai0111.info/Manual.html#guard" target="_blank" rel="noopener">緊急対応マニュアル</a></p>
+    <p style="margin-bottom:0;color:var(--ink2)">© DWA防災情報センター</p>
+  </div>
+</footer>
+<button class="totop" id="totop" type="button" aria-label="ページの先頭へ戻る">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.__SRC__={"T":{"強盗":[113,133,81,51,51,94,92,80,87,121,103,113],"強盗傷人":[52,58,37,26,17,50,44,38,34,55,47,55],"放火":[65,48,40,34,38,37,42,49,50,55,51,55],"殺人":[75,40,43,50,56,65,59,57,79,80,85,80],"住居侵入":[732,628,318,259,396,484,470,458,456,516,604,591],"侵入盗":[650,594,303,280,316,382,277,251,200,290,256,290],"空き巣":[31,7,8,24,75,118,107,81,75,65,47,23],"忍込み":[113,131,49,6,1,1,0,0,0,2,19,31],"居空き":[7,1,6,13,31,45,26,26,15,29,15,8],"出店荒し":[141,199,90,66,65,33,24,23,15,14,30,59],"事務所荒し":[72,66,27,23,11,22,8,19,12,43,31,43],"自動車盗":[129,127,39,21,20,28,30,29,30,31,37,48],"ひったくり":[55,35,26,24,22,32,20,36,35,59,62,60],"すり":[54,51,68,54,93,86,69,77,120,99,62,58],"車上ねらい":[220,198,138,143,354,611,538,550,702,662,377,198]},"D":{"強盗":[222,190,177,187,184,169,224],"放火":[86,110,100,83,91,89,90],"侵入盗":[1685,1959,2005,1891,1962,2002,1657],"空き巣":[465,834,918,863,902,933,550],"忍込み":[218,202,199,219,213,229,220],"自動車盗":[169,160,206,189,196,212,166],"ひったくり":[72,58,81,57,78,56,75],"強盗傷人":[109,78,97,85,90,78,104],"殺人":[160,115,138,115,127,121,117],"居空き":[69,93,80,70,78,57,59],"すり":[265,188,184,185,169,224,280]},"P":{"強盗":[105,60,64,261,225,87,23,388,31,52,132],"強盗傷人":[43,25,28,125,60,42,14,225,17,24,81],"放火":[259,96,133,13,6,31,33,26,15,5,89],"殺人":[301,166,139,18,6,36,24,158,15,24,89],"侵入盗":[13744,1588,14633,2279,169,3294,6557,0,37,21,4911],"空き巣":[8214,1266,2095,10,0,3,7,0,0,0,89],"忍込み":[4224,133,264,3,0,3,0,0,0,0,157],"居空き":[537,49,89,1,0,0,1,0,0,0,7],"自動車盗":[1525,591,794,141,46,117,775,204,1780,9,404],"ひったくり":[0,9,3,13,7,16,4,386,2,18,21],"すり":[0,0,0,146,14,334,4,299,12,587,194]}};</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},root=document.documentElement;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function gs(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ps(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},2200)}
+var SRC=window.__SRC__;
+
+/* ===== 罪種 ===== */
+var CR={
+ "空き巣":{w:1,ic:"🚪",t:"空き巣",d:"留守の家に入る盗み"},
+ "忍込み":{w:2,ic:"🌙",t:"忍込み",d:"寝ている間に入る盗み"},
+ "居空き":{w:2,ic:"🏡",t:"居空き",d:"家にいる間に入る盗み"},
+ "強盗":{w:5,ic:"⚠️",t:"強盗",d:"脅して金品を奪う"},
+ "放火":{w:3,ic:"🔥",t:"放火",d:"火をつける"},
+ "自動車盗":{w:1,ic:"🚗",t:"車の盗難",d:"車ごと盗む"},
+ "ひったくり":{w:2,ic:"👜",t:"ひったくり",d:"バッグを奪う"},
+ "すり":{w:1,ic:"👛",t:"すり",d:"財布などを抜き取る"},
+ "出店荒し":{w:1,ic:"🏬",t:"閉店後の侵入",d:"閉まった店に入る盗み",tp:"出店荒し",dp:"侵入盗",pk:"侵入盗"}
+};
+/* ===== 場所（統計の場所区分の番号） ===== */
+var PL=[
+ {id:"house",ic:"🏠",nm:"自宅（一戸建て）",g:0,c:["空き巣","忍込み","居空き","強盗","放火","自動車盗"]},
+ {id:"mansion",ic:"🏢",nm:"自宅（マンション）",g:1,c:["空き巣","忍込み","居空き","強盗","放火","自動車盗"]},
+ {id:"road",ic:"🚶",nm:"道路・夜道",g:7,c:["強盗","ひったくり"]},
+ {id:"parking",ic:"🅿️",nm:"駐車場・駐輪場",g:8,c:["自動車盗","強盗"]},
+ {id:"conv",ic:"🏪",nm:"コンビニ",g:4,c:["強盗"]},
+ {id:"shop",ic:"🛍️",nm:"お店・商業施設",g:3,c:["強盗","すり","出店荒し"]},
+ {id:"station",ic:"🚉",nm:"駅・電車",g:9,c:["すり","強盗"]},
+ {id:"park",ic:"🌳",nm:"公園・その他",g:10,c:["すり","強盗","ひったくり"]}
+];
+var LV=[null,
+ {t:"低い",s:"◎",m:"この場所の中では、比較的落ち着いた時間です"},
+ {t:"やや低い",s:"○",m:"いつもの備えで大丈夫です"},
+ {t:"ふつう",s:"△",m:"基本の対策を忘れずに"},
+ {t:"高い",s:"▲",m:"犯罪が多い時間です。対策を確認しましょう"},
+ {t:"とても高い",s:"⚠",m:"1日で最も犯罪が多い時間帯です"}];
+var DOW=["日","月","火","水","木","金","土"];
+
+/* 罪種の時間（2時間ごと12区分）と曜日の割合 */
+function prof(arr){var s=arr.reduce(function(a,b){return a+b},0);return arr.map(function(v){return s?v/s:1/arr.length})}
+var TP={},DP={};
+Object.keys(CR).forEach(function(k){var c=CR[k];TP[k]=prof(SRC.T[c.tp||k]);DP[k]=prof(SRC.D[c.dp||k]).map(function(v){return v*7})});
+/* 場所ごとの期待値 E[d][b] と罪種別の内訳 */
+PL.forEach(function(p){
+  p.n={};p.tot=0;
+  p.c=p.c.filter(function(k){var v=SRC.P[CR[k].pk||k][p.g]||0;if(v<20)return false;p.n[k]=v;p.tot+=v;return true});
+  p.E=[];var sum=0;
+  for(var d=0;d<7;d++){p.E[d]=[];for(var b=0;b<12;b++){var e=0;p.c.forEach(function(k){e+=p.n[k]*CR[k].w*TP[k][b]*DP[k][d]});p.E[d][b]=e;sum+=e}}
+  p.mean=sum/84;
+});
+function level(p,d,b){var r=p.E[d][b]/p.mean;return r<0.55?1:r<0.85?2:r<1.2?3:r<1.6?4:5}
+function threats(p,d,b){var a=p.c.map(function(k){return {k:k,v:p.n[k]*CR[k].w*TP[k][b]*DP[k][d]}});var s=a.reduce(function(x,y){return x+y.v},0);a.forEach(function(x){x.p=s?x.v/s:0});return a.sort(function(x,y){return y.v-x.v})}
+function bandLabel(b){return (b*2)+"〜"+(b*2+2)+"時"}
+
+/* ===== 対策 ===== */
+var M={
+ house:{
+  "空き巣":{f:"一戸建ての侵入の41.5％は鍵のかけ忘れ、42.2％はガラス破りです（2025年）。",l:["<b>ゴミ出しや送迎など短い外出でも</b>、玄関・勝手口・窓を全部施錠","1階の窓に<b>補助錠＋防犯フィルム</b>（割られても開かない窓に）","センサーライトと、スマホに通知が届く防犯カメラ","郵便物や新聞をためない。長く留守にするときは配達を止める"]},
+  "忍込み":{f:"寝ている家への侵入は、時刻が分かるものの83％が0〜6時です。",l:["<b>寝る前に</b>「玄関→勝手口→窓→浴室・トイレ」と同じ順で施錠を確認","窓に<b>開閉アラーム</b>。寝ていても侵入に気づけます","携帯電話を枕元に。寝室に内鍵を付けて避難部屋に","物音がしても見に行かず、寝室に鍵をかけて110番"]},
+  "居空き":{f:"家にいる間の侵入は、時刻が分かるものの58％が8〜16時です。",l:["<b>家にいるときも玄関は施錠</b>","庭仕事や2階にいるときは、1階の窓と勝手口を閉める","来客はインターホン越しに確認してから"]},
+  "強盗":{f:"人がいる家への押し入りは、一戸建てでは44％が鍵のかかっていない所からです。",l:["夜や早朝の訪問者には<b>ドアを開けない</b>。インターホンとドアガードで対応","多額の現金や金塊を家に置かない","押し入られたら抵抗しない。逃げられたら<b>家族より先に110番</b>","一人暮らしの家族には、押すだけで通報できる装置を"]},
+  "放火":{f:"放火の37％は一戸建てで起きています。",l:["家の周りに燃えやすい物（段ボール、灯油缶）を置かない","ゴミは決められた日の朝に出す","玄関や車庫にセンサーライト"]},
+  "自動車盗":{f:"車の盗難の24％は一戸建ての敷地内です。",l:["ハンドルロックやタイヤロックで「時間がかかる車」に","スマートキーは電波を通さないケースに入れる","車庫を照らすセンサーライトとカメラ"]}
+ },
+ mansion:{
+  "空き巣":{f:"マンションの侵入の65％は玄関から。25％は合かぎが使われています。",l:["<b>玄関は短い外出でも必ず施錠</b>","合かぎをメーターボックスや郵便受けに隠さない","「上の階だから」とベランダの窓を開けたままにしない","入居時や鍵をなくしたら、管理会社にシリンダー交換を相談"]},
+  "忍込み":{f:"マンションでも、寝ている間の侵入はベランダの窓が狙われます。",l:["寝る前にベランダの窓と玄関の施錠を確認","ベランダの窓に補助錠","携帯電話を枕元に"]},
+  "居空き":{f:"家にいる間も、鍵のかかっていない玄関から入られます。",l:["在宅中も玄関を施錠し、ドアガードをかける","宅配や点検はインターホンで確認。予定にない訪問は開けない"]},
+  "強盗":{f:"マンションへの押し入り強盗の88％は玄関からです。",l:["<b>ドアガードをかけたまま</b>対応する","オートロックでも、後ろから一緒に入る人に注意","押し入られたら抵抗しない。逃げられたら<b>すぐ110番</b>"]},
+  "放火":{f:"共用廊下や自転車置き場の燃えやすい物が狙われます。",l:["玄関前や廊下に物を置かない","不審な人や物を見たら管理会社と警察へ"]},
+  "自動車盗":{f:"マンションの駐車場でも車の盗難が起きています。",l:["ハンドルロックやタイヤロック","スマートキーは電波を通さないケースに"]}
+ },
+ road:{
+  "強盗":{f:"強盗の27％は道路上です。強盗の被害にあった13〜19歳は、4年で約2.9倍になりました。",l:["夜は<b>近道より明るい道</b>。人通りのある道を選ぶ","イヤホンやスマホに没頭しない","脅されたら<b>抵抗せずに渡して離れる</b>。明るい場所に移ってすぐ110番","塾や部活の帰りは友達と。防犯ブザーをすぐ引ける位置に"]},
+  "ひったくり":{f:"ひったくりの81％は道路上。時刻が分かるものの39％が18〜24時です。",l:["バッグは<b>車道と反対側</b>の手で持つ","自転車のかごにひったくり防止ネット","後ろから近づくバイク・自転車の音に注意","つかまれたら<b>手を離す</b>。転ぶほうが大けがになります"]}
+ },
+ parking:{
+  "自動車盗":{f:"車の盗難の28％は駐車場で起きています。",l:["ハンドルロックで盗むのに時間がかかる車に","スマートキーは電波を通さないケースに（リレーアタック対策）","夜は明るく、人目のある場所に停める","車内に貴重品や車検証以外の書類を置かない"]},
+  "強盗":{f:"駐車場では、車に乗り降りする瞬間が狙われます。",l:["乗る前に周りを確認し、乗ったらすぐドアをロック","夜の駐車場は一人で長居しない"]}
+ },
+ conv:{
+  "強盗":{f:"強盗の16％はコンビニです。強盗全体では午前2〜4時が最も多くなっています。",l:["<b>未明のATM利用は避ける</b>。お金は昼間に下ろす","店内で強盗に出会ったら、近づかずに離れて110番","（働く人）深夜は2人体制、レジの現金は少なく","（働く人）抵抗せず、防犯カメラに犯人が映る位置を保つ"]}
+ },
+ shop:{
+  "強盗":{f:"強盗の18％は店舗・商業施設です。",l:["（働く人）レジの現金を少なく、こまめに金庫へ","（働く人）開店・閉店の時間帯は2人以上で","抵抗せず、犯人が去ったらすぐ110番"]},
+  "すり":{f:"すりの9％は店舗・商業施設。混雑する時間が狙われます。",l:["バッグは<b>体の前</b>で、ファスナーを閉める","試着や会計の間、バッグを置きっぱなしにしない","財布とスマホは別々に持つ"]},
+  "出店荒し":{f:"閉店後の店への侵入は、時刻が分かるものの57％が0〜6時です。",l:["<b>売上金を店に残さない</b>。その日のうちに入金","シャッター・裏口に補助錠と開閉センサー","通知付きの防犯カメラで夜間を見守る"]}
+ },
+ station:{
+  "すり":{f:"すりの37％は駅や電車。最も多い場所です。",l:["満員電車ではバッグを<b>体の前</b>に抱える","後ろのポケットに財布を入れない","ホームや改札で人に押されたら、まず持ち物を確認"]},
+  "強盗":{f:"夜の駅前や駐輪場の行き帰りに注意が必要です。",l:["終電後の駅前で一人にならない","迎えを頼むか、明るい道を選んで帰る"]}
+ },
+ park:{
+  "すり":{f:"公園やイベント会場など人が集まる場所でも起きています。",l:["イベントや行列ではバッグを前に","ベンチにバッグを置いたまま離れない"]},
+  "強盗":{f:"強盗の9％は公園・公共施設などです。",l:["夜の公園を近道に使わない","若者のグループに囲まれたら言い返さず、離れてから110番"]},
+  "ひったくり":{f:"人通りの少ない場所で、後ろから狙われます。",l:["バッグは建物側の手で持つ","つかまれたら手を離す"]}
+ }
+};
+var ALWAYS=["今まさに危ないとき、不審な人がいるときは<b>110番</b>","下見らしい車や人、不審な電話は<b>#9110</b>（警察相談専用電話）に相談","家にある現金・家族構成・留守の予定を、電話やSNSで知らせない","「点検」「工事のあいさつ」の訪問者が窓や家の中を気にしたら要注意","子どもと「闇バイト」について話しておく（「高額」「即日」「運ぶだけ」は犯罪の入口）"];
+
+/* ===== 状態 ===== */
+var S={pl:gs("risk-pl")||"house",mode:"now",d:0,b:0};
+if(!PL.some(function(p){return p.id===S.pl}))S.pl="house";
+function P(){return PL.filter(function(p){return p.id===S.pl})[0]}
+function now(){var t=new Date();return {d:t.getDay(),h:t.getHours(),m:t.getMinutes()}}
+function setOffset(hours){var t=new Date(Date.now()+hours*3600e3);S.d=t.getDay();S.b=Math.floor(t.getHours()/2);S.h=t.getHours()}
+function setAt(dayOff,hour){var t=new Date();t.setDate(t.getDate()+dayOff);S.d=t.getDay();S.h=hour;S.b=Math.floor(hour/2)}
+function syncNow(){var n=now();S.d=n.d;S.h=n.h;S.b=Math.floor(n.h/2);S.mm=n.m}
+
+function timeText(){
+  if(S.mode==="now"){var n=now();return "いま "+DOW[n.d]+"曜 "+n.h+":"+String(n.m).padStart(2,"0")}
+  return DOW[S.d]+"曜 "+S.h+"時ごろ"
+}
+
+/* ===== メーター（半円） ===== */
+function gauge(lv){
+  var cx=130,cy=130,R=110,r=74,seg="";
+  for(var i=1;i<=5;i++){
+    var a0=Math.PI*(1-(i-1)/5),a1=Math.PI*(1-i/5);
+    var p=function(a,rr){return (cx+rr*Math.cos(a)).toFixed(1)+" "+(cy-rr*Math.sin(a)).toFixed(1)};
+    seg+='<path d="M'+p(a0+.012,R)+" A"+R+" "+R+" 0 0 1 "+p(a1-.012,R)+" L"+p(a1-.012,r)+" A"+r+" "+r+" 0 0 0 "+p(a0+.012,r)+'Z" style="fill:var(--l'+i+')" opacity="'+(i===lv?1:.28)+'"/>';
+  }
+  var ang=Math.PI*(1-(lv-.5)/5),nx=cx+(R-6)*Math.cos(ang),ny=cy-(R-6)*Math.sin(ang);
+  return '<svg viewBox="0 0 260 150" role="img" aria-label="危険度 5段階中 '+lv+'（'+LV[lv].t+'）">'+seg+
+   '<line x1="'+cx+'" y1="'+cy+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>'+
+   '<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="var(--ink)"/>'+
+   '<text x="20" y="148" font-size="13" fill="var(--ink2)">低い</text><text x="240" y="148" font-size="13" text-anchor="end" fill="var(--ink2)">高い</text></svg>';
+}
+
+/* ===== 描画 ===== */
+function render(){
+  if(S.mode==="now")syncNow();
+  var p=P(),lv=level(p,S.d,S.b),th=threats(p,S.d,S.b),top=th[0];
+  /* hero */
+  var hero=$("hero");hero.className="card hero bd"+lv;
+  $("heroPl").innerHTML='<span class="ic" aria-hidden="true">'+p.ic+'</span>'+esc(p.nm);
+  $("heroTm").textContent=timeText();
+  $("gauge").innerHTML=gauge(lv);
+  $("heroLv").innerHTML='<span class="badge lv'+lv+'"><span class="sym" aria-hidden="true">'+LV[lv].s+'</span>危険度：'+LV[lv].t+'</span><p class="why">'+esc(LV[lv].m)+'。<br>この時間に多いのは <b>'+CR[top.k].ic+' '+esc(CR[top.k].t)+'</b>（'+esc(CR[top.k].d)+'）</p>';
+  var bb=$("openM");bb.classList.toggle("pulse",lv>=4);
+  bb.innerHTML='<span aria-hidden="true">🛡️</span>'+esc(p.nm.replace(/（.*）/,""))+'の対策を見る';
+  /* threats */
+  $("thr").innerHTML=th.map(function(x){return '<li><span>'+CR[x.k].ic+' '+esc(CR[x.k].t)+'</span><span class="tb" aria-hidden="true"><i style="width:'+Math.round(x.p*100)+'%"></i></span><span class="pc">'+Math.round(x.p*100)+'%</span></li>'}).join("");
+  /* places */
+  $("places").innerHTML=PL.map(function(q){var l=level(q,S.d,S.b);return '<button type="button" class="pt" data-pl="'+q.id+'" aria-pressed="'+(q.id===S.pl)+'" aria-label="'+esc(q.nm)+'、危険度 '+LV[l].t+'"><span class="bar lv'+l+'" aria-hidden="true"></span><span class="ic" aria-hidden="true">'+q.ic+'</span><span class="nm">'+esc(q.nm)+'</span><span class="lv lv'+l+'">'+LV[l].s+' '+LV[l].t+'</span></button>'}).join("");
+  /* strip */
+  $("stripT").textContent=p.nm+"・"+DOW[S.d]+"曜日の24時間";
+  var st="";for(var b=0;b<12;b++){var l=level(p,S.d,b);st+='<button type="button" class="cell lv'+l+'" data-b="'+b+'" aria-current="'+(b===S.b)+'" aria-label="'+bandLabel(b)+' 危険度 '+LV[l].t+'"><span class="s" aria-hidden="true">'+LV[l].s+'</span><span class="h">'+(b*2)+'</span></button>'}
+  $("strip").innerHTML=st;
+  /* best/worst */
+  var arr=[];for(b=0;b<12;b++)arr.push({b:b,v:p.E[S.d][b]});arr.sort(function(x,y){return y.v-x.v});
+  $("stripNote").innerHTML="いちばん多い時間：<b>"+bandLabel(arr[0].b)+"</b>（"+esc(CR[threats(p,S.d,arr[0].b)[0].k].t)+"）　いちばん少ない時間："+bandLabel(arr[11].b);
+  /* heat */
+  var h='<caption class="vh">'+esc(p.nm)+'の曜日と時間帯ごとの危険度</caption><thead><tr><th class="r"></th>';
+  for(b=0;b<12;b++)h+='<th scope="col">'+(b*2)+'</th>';h+='</tr></thead><tbody>';
+  [1,2,3,4,5,6,0].forEach(function(d){h+='<tr><th class="r" scope="row">'+DOW[d]+'</th>';for(var b=0;b<12;b++){var l=level(p,d,b);h+='<td class="lv'+l+((d===S.d&&b===S.b)?" cur":"")+'" data-d="'+d+'" data-b="'+b+'" title="'+DOW[d]+'曜 '+bandLabel(b)+'：'+LV[l].t+'"><span aria-hidden="true">'+LV[l].s+'</span><span class="vh">'+DOW[d]+'曜 '+bandLabel(b)+' '+LV[l].t+'</span></td>'}h+='</tr>'});
+  $("heat").innerHTML=h+'</tbody>';
+  $("heatT").textContent=p.nm+"・1週間の危険度";
+  $("cnt").textContent="この場所で2025年に全国で起きた対象の犯罪："+p.tot.toLocaleString()+"件（"+p.c.map(function(k){return CR[k].t+" "+p.n[k].toLocaleString()}).join("、")+"）";
+  /* chips */
+  document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c.dataset.k===S.key?"true":"false")});
+  $("live").textContent=p.nm+"、"+timeText()+"、危険度は"+LV[lv].t+"です";
+  if(!$("sheet").hidden)fillSheet();
+}
+
+/* ===== 対策シート ===== */
+function fillSheet(){
+  var p=P(),lv=level(p,S.d,S.b),th=threats(p,S.d,S.b);
+  $("shT").innerHTML=p.ic+" "+esc(p.nm)+"の対策";
+  var h='<p class="small" style="margin:.6rem 0 0">'+esc(timeText())+'　<span class="badge lv'+lv+'" style="font-size:.9rem;padding:.1rem .6rem">'+LV[lv].s+' '+LV[lv].t+'</span></p>';
+  th.forEach(function(x,i){var m=M[p.id][x.k];if(!m)return;
+    h+='<div class="ms"><h3><span aria-hidden="true">'+CR[x.k].ic+'</span>'+(i===0?"いちばん注意："+esc(CR[x.k].t):esc(CR[x.k].t))+'<span class="small" style="font-weight:400">（この時間の'+Math.round(x.p*100)+'%）</span></h3><p class="fact">'+m.f+'</p><ol>'+m.l.map(function(s){return "<li>"+s+"</li>"}).join("")+'</ol></div>'});
+  h+='<div class="calls"><a class="call p" href="tel:110">📞 110番<small>いま危ない・事件</small></a><a class="call" href="tel:%239110">☎️ #9110<small>警察相談専用電話</small></a></div>';
+  h+='<details class="always"><summary>いつでも大切なこと</summary><ul>'+ALWAYS.map(function(s){return "<li>"+s+"</li>"}).join("")+'</ul></details>';
+  $("shB").innerHTML=h;
+}
+var lastF;
+function openSheet(){lastF=document.activeElement;fillSheet();var s=$("sheet");s.hidden=false;requestAnimationFrame(function(){s.classList.add("on");$("sheetBg").classList.add("on")});setTimeout(function(){$("shX").focus()},60)}
+function closeSheet(){var s=$("sheet");s.classList.remove("on");$("sheetBg").classList.remove("on");setTimeout(function(){s.hidden=true},250);if(lastF)lastF.focus()}
+$("openM").onclick=openSheet;$("shX").onclick=closeSheet;$("sheetBg").onclick=closeSheet;
+$("sheet").addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();if(e.key==="Tab"){var f=$("sheet").querySelectorAll("a[href],button,summary"),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+
+/* ===== 操作 ===== */
+$("places").addEventListener("click",function(e){var b=e.target.closest("[data-pl]");if(!b)return;S.pl=b.dataset.pl;ps("risk-pl",S.pl);render();openSheet()});
+$("strip").addEventListener("click",function(e){var c=e.target.closest("[data-b]");if(!c)return;S.mode="pick";S.key="";S.b=+c.dataset.b;S.h=S.b*2+1;render();$("hero").scrollIntoView({behavior:"smooth",block:"start"})});
+$("heat").addEventListener("click",function(e){var c=e.target.closest("[data-d]");if(!c)return;S.mode="pick";S.key="";S.d=+c.dataset.d;S.b=+c.dataset.b;S.h=S.b*2+1;render();$("hero").scrollIntoView({behavior:"smooth",block:"start"})});
+var CH={now:function(){S.mode="now"},h1:function(){setOffset(1)},h3:function(){setOffset(3)},h6:function(){setOffset(6)},tonight:function(){var n=now();setAt(n.h>=22?1:0,22)},late:function(){var n=now();setAt(n.h>=3?1:0,3)},morning:function(){setAt(1,7)},noon:function(){var n=now();setAt(n.h>=11?1:0,11)}};
+document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){S.key=c.dataset.k;S.mode=c.dataset.k==="now"?"now":"pick";CH[c.dataset.k]();render()}});
+S.key="now";
+var sd=$("selD"),sh=$("selH");
+DOW.forEach(function(d,i){sd.insertAdjacentHTML("beforeend",'<option value="'+i+'">'+d+'曜日</option>')});
+for(var i=0;i<24;i++)sh.insertAdjacentHTML("beforeend",'<option value="'+i+'">'+i+'時</option>');
+var n0=now();sd.value=n0.d;sh.value=n0.h;
+$("goPick").onclick=function(){S.mode="pick";S.key="";S.d=+sd.value;S.h=+sh.value;S.b=Math.floor(S.h/2);render();toast(DOW[S.d]+"曜 "+S.h+"時のリスクを表示しています")};
+setInterval(function(){if(S.mode==="now")render()},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.mode==="now")render()});
+
+/* ===== インストール ===== */
+var dp=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("instBtn").hidden=false});
+$("instBtn").onclick=function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;$("instBtn").hidden=true})}};
+window.addEventListener("appinstalled",function(){toast("ホーム画面に追加しました")});
+var ua=navigator.userAgent;if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&"ontouchend" in document))$("iosTip").hidden=false;else $("andTip").hidden=false;
+if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(function(){})}
+function onl(){document.body.classList.toggle("offline",!navigator.onLine)}window.addEventListener("online",onl);window.addEventListener("offline",onl);onl();
+
+/* ===== 読み上げ ===== */
+var SY=window.speechSynthesis,TT={sc:gs("risk-tts-sc")||"sum",g:gs("risk-tts-g")||"f",rate:parseFloat(gs("risk-tts-r")||"1"),vname:gs("risk-tts-v")||""};
+if(["sum","meas","all","sel","tap"].indexOf(TT.sc)<0)TT.sc="sum";
+var Q=[],qi=0,playing=false,paused=false,curEl=null,lastSel="",tapArm=false,voices=[];
+var FEM=/female|女性|kyoko|o-ren|nanami|ayumi|haruka|sayaka|mizuki|shiori|aoi|mayu|nana|htm|jab/i,MAL=/\bmale\b|男性|otoya|hattori|keita|ichiro|daichi|naoki|takumi|kenji|jac|jad/i;
+function jaVoices(){return SY?SY.getVoices().filter(function(v){return /^ja/i.test(v.lang)||/japan|日本/i.test(v.name)}):[]}
+function gOf(v){if(FEM.test(v.name))return "f";if(MAL.test(v.name))return "m";return "?"}
+function loadVoices(){
+  voices=jaVoices();var sel=$("ttsVoice");
+  sel.innerHTML='<option value="">自動（'+(TT.g==="m"?"男性":"女性")+'の声）</option>'+voices.map(function(v){var g=gOf(v);return '<option value="'+esc(v.name)+'">'+esc(v.name)+(g==="f"?"（女性）":g==="m"?"（男性）":"")+'</option>'}).join("");
+  sel.value=voices.some(function(v){return v.name===TT.vname})?TT.vname:"";
+  vinfo();
+}
+function pick(){
+  var v=null,pitch=1;
+  if(TT.vname)v=voices.filter(function(x){return x.name===TT.vname})[0]||null;
+  if(!v){v=voices.filter(function(x){return gOf(x)===TT.g})[0]||null;
+    if(!v){v=voices.filter(function(x){return gOf(x)==="?"})[0]||voices[0]||null;pitch=TT.g==="m"?0.7:1.15}}
+  else if(gOf(v)!==TT.g&&!TT.vname)pitch=TT.g==="m"?0.7:1.15;
+  return {v:v,pitch:pitch}
+}
+function vinfo(){
+  if(!SY){return}
+  var p=pick(),t;
+  if(!voices.length)t="日本語の声を探しています…（見つからない場合は端末の標準の声で読みます）";
+  else if(p.pitch!==1)t="この端末には"+(TT.g==="m"?"男性":"女性")+"の日本語の声がないため、声の高さを"+(TT.g==="m"?"下げて":"上げて")+"読み上げます（"+esc(p.v?p.v.name:"標準")+"）";
+  else t="使う声："+esc(p.v?p.v.name:"標準");
+  $("ttsVinfo").innerHTML=t;
+}
+function clean(t){
+  return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,"")
+   .replace(/◎/g,"").replace(/○/g,"").replace(/△/g,"").replace(/▲/g,"").replace(/⚠/g,"")
+   .replace(/#9110/g,"シャープ9110").replace(/〜/g,"から").replace(/／/g,"、").replace(/[│|]/g,"、")
+   .replace(/\s+/g," ").trim()
+}
+function chunks(t){t=clean(t);if(!t)return [];var out=[];t.split(/(?<=[。！？!?])/).forEach(function(s){s=s.trim();while(s.length>140){var k=s.lastIndexOf("、",140);if(k<40)k=140;out.push(s.slice(0,k+1));s=s.slice(k+1)}if(s)out.push(s)});return out}
+function summaryText(){
+  var p=P(),lv=level(p,S.d,S.b),th=threats(p,S.d,S.b);
+  var t=p.nm+"。"+timeText().replace(/^いま /,"現在、").replace(/(\d+):(\d+)/,"$1時$2分")+"。危険度は5段階で「"+LV[lv].t+"」です。"+LV[lv].m+"。この時間にいちばん注意する犯罪は、"+CR[th[0].k].t+"、"+CR[th[0].k].d+"です。";
+  if(th[1]&&th[1].p>=0.15)t+="次に多いのは"+CR[th[1].k].t+"です。";
+  var m=M[p.id][th[0].k];if(m)t+="対策の一つめ。"+m.l[0].replace(/<[^>]+>/g,"")+"。";
+  return t
+}
+function measItems(){
+  var p=P(),lv=level(p,S.d,S.b),th=threats(p,S.d,S.b),it=[];
+  it.push({el:null,t:p.nm+"の対策です。"+timeText().replace(/(\d+):(\d+)/,"$1時$2分")+"、危険度は"+LV[lv].t+"です。"});
+  th.forEach(function(x,i){var m=M[p.id][x.k];if(!m)return;it.push({el:null,t:(i===0?"いちばん注意する犯罪、":"")+CR[x.k].t+"。"+m.f});m.l.forEach(function(s,j){it.push({el:null,t:(j+1)+"。"+s.replace(/<[^>]+>/g,"")+"。"})})});
+  it.push({el:null,t:"いま危ないときは110番、火事や救急は119番、相談はシャープ9110へ。"});
+  return it
+}
+function visible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length)&&!el.closest("[hidden]")}
+function allItems(){
+  var it=[],sheetOpen=!$("sheet").hidden;
+  if(sheetOpen){it.push({el:$("shT"),t:$("shT").textContent});$("shB").querySelectorAll("p,h3,li").forEach(function(e){if(!e.closest("details:not([open])")||e.tagName==="SUMMARY")it.push({el:e,t:e.textContent})})}
+  var main=$("main");
+  main.querySelectorAll("h1,h2,h3,p,li,.pt,#hero,.strip,.heat,select").forEach(function(e){
+    if(!visible(e))return;
+    if(e.id==="hero"){it.push({el:e,t:summaryText()});return}
+    if(e.closest("#hero"))return;
+    if(e.classList.contains("pt")){it.push({el:e,t:e.getAttribute("aria-label")});return}
+    if(e.classList.contains("strip")){it.push({el:e,t:"24時間の危険度の表。"+$("stripNote").textContent});return}
+    if(e.classList.contains("heat")){it.push({el:e,t:"1週間の危険度の表があります。マスを押すと、その曜日と時間のリスクを表示します。"});return}
+    if(e.tagName==="SELECT")return;
+    if(e.id==="stripNote")return;
+    if(e.tagName==="P"&&e.closest("li"))return;
+    if(e.classList.contains("vh"))return;
+    it.push({el:e,t:e.textContent});
+  });
+  return it
+}
+function build(items){Q=[];items.forEach(function(x){chunks(x.t).forEach(function(c){Q.push({el:x.el,t:c})})})}
+function mark(el){if(curEl&&curEl!==el)curEl.classList.remove("reading");curEl=el;if(el){el.classList.add("reading");var r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-80)el.scrollIntoView({block:"center",behavior:"smooth"})}}
+function speakNext(){
+  if(!playing||paused)return;
+  if(qi>=Q.length){stop(true);return}
+  var it=Q[qi],u=new SpeechSynthesisUtterance(it.t),pv=pick();
+  u.lang="ja-JP";if(pv.v)u.voice=pv.v;u.pitch=pv.pitch;u.rate=TT.rate;
+  u.onend=function(){if(playing&&!paused&&Q[qi]===it){qi++;speakNext()}};
+  u.onerror=function(e){if(e.error==="interrupted"||e.error==="canceled")return;if(playing&&!paused){qi++;speakNext()}};
+  mark(it.el);$("plT").textContent="読み上げ中 "+(qi+1)+"/"+Q.length;
+  SY.speak(u);
+}
+function start(items,label){
+  if(!SY){toast("この端末は読み上げに対応していません");return}
+  SY.cancel();build(items);if(!Q.length){toast("読み上げる文章がありません");return}
+  qi=0;playing=true;paused=false;$("player").hidden=false;$("plPause").textContent="⏸";$("plPause").setAttribute("aria-label","一時停止");
+  $("live").textContent=label+"を読み上げます";speakNext();
+}
+function stop(done){playing=false;paused=false;if(SY)SY.cancel();mark(null);$("player").hidden=true;if(done)toast("読み上げが終わりました")}
+$("plStop").onclick=function(){stop(false);toast("読み上げを止めました")};
+$("plPause").onclick=function(){
+  if(!playing)return;
+  if(!paused){paused=true;SY.cancel();this.textContent="▶";this.setAttribute("aria-label","続きを読む");$("plT").textContent="一時停止中 "+(qi+1)+"/"+Q.length}
+  else{paused=false;this.textContent="⏸";this.setAttribute("aria-label","一時停止");speakNext()}
+};
+function syncTtsUI(){
+  document.querySelectorAll("#ttsScope .opt").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sc===TT.sc?"true":"false")});
+  document.querySelectorAll("#ttsGender button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.g===TT.g?"true":"false")});
+  $("ttsRate").value=TT.rate;$("ttsRateO").textContent=TT.rate.toFixed(1)+"倍";
+  document.querySelectorAll("#ttsRateP button").forEach(function(b){b.setAttribute("aria-pressed",Math.abs(+b.dataset.r-TT.rate)<.05?"true":"false")});
+  vinfo();
+}
+document.querySelectorAll("#ttsScope .opt").forEach(function(b){b.onclick=function(){TT.sc=b.dataset.sc;ps("risk-tts-sc",TT.sc);syncTtsUI()}});
+document.querySelectorAll("#ttsGender button").forEach(function(b){b.onclick=function(){TT.g=b.dataset.g;TT.vname="";ps("risk-tts-g",TT.g);ps("risk-tts-v","");loadVoices();syncTtsUI();sample()}});
+document.querySelectorAll("#ttsRateP button").forEach(function(b){b.onclick=function(){TT.rate=+b.dataset.r;ps("risk-tts-r",TT.rate);syncTtsUI();sample()}});
+$("ttsRate").oninput=function(){TT.rate=+this.value;ps("risk-tts-r",TT.rate);syncTtsUI()};
+$("ttsRate").onchange=function(){sample()};
+$("ttsVoice").onchange=function(){TT.vname=this.value;ps("risk-tts-v",TT.vname);if(TT.vname){var v=voices.filter(function(x){return x.name===TT.vname})[0];if(v&&gOf(v)!=="?"){TT.g=gOf(v);ps("risk-tts-g",TT.g)}}syncTtsUI();sample()};
+function sample(){if(!SY||playing)return;SY.cancel();var u=new SpeechSynthesisUtterance("この声と速さで読み上げます。"),pv=pick();u.lang="ja-JP";if(pv.v)u.voice=pv.v;u.pitch=pv.pitch;u.rate=TT.rate;SY.speak(u)}
+/* 選んだ文字を覚えておく（ボタンを押すと選択が消える端末があるため） */
+document.addEventListener("selectionchange",function(){var t=String(getSelection()||"").trim();if(t)lastSel=t});
+var ttsLast;
+function openTts(){ttsLast=document.activeElement;var s=$("tts");s.hidden=false;requestAnimationFrame(function(){s.classList.add("on");$("ttsBg").classList.add("on")});syncTtsUI();setTimeout(function(){$("ttsX").focus()},60)}
+function closeTts(){var s=$("tts");s.classList.remove("on");$("ttsBg").classList.remove("on");setTimeout(function(){s.hidden=true},250);if(ttsLast&&document.contains(ttsLast))ttsLast.focus()}
+$("abTts").onclick=openTts;$("mTts").onclick=function(){closeD();setTimeout(openTts,260)};
+$("ttsX").onclick=closeTts;$("ttsBg").onclick=closeTts;
+$("tts").addEventListener("keydown",function(e){if(e.key==="Escape")closeTts()});
+$("ttsPlay").onclick=function(){
+  var sc=TT.sc;
+  if(sc==="sel"){var t=String(getSelection()||"").trim()||lastSel;if(!t){toast("読みたい文字を長押しして選んでから、もう一度押してください");closeTts();return}closeTts();start([{el:null,t:t}],"選んだ文字");return}
+  if(sc==="tap"){closeTts();tapArm=true;document.body.classList.add("tapmode");toast("読みたい所をタップしてください");return}
+  closeTts();
+  if(sc==="sum")start([{el:$("hero"),t:summaryText()}],"いまのリスク");
+  else if(sc==="meas")start(measItems(),"対策");
+  else start(allItems(),"画面全体");
+};
+document.addEventListener("click",function(e){
+  if(!tapArm)return;
+  var t=e.target.closest("main h1,main h2,main h3,main p,main li,.pt,#hero,.card,section");
+  if(!t||!t.closest("main")){tapArm=false;document.body.classList.remove("tapmode");return}
+  e.preventDefault();e.stopPropagation();tapArm=false;document.body.classList.remove("tapmode");
+  var txt=t.id==="hero"?summaryText():t.classList.contains("pt")?t.getAttribute("aria-label"):t.textContent;
+  start([{el:t,t:txt}],"タップした所");
+},true);
+if(!SY){$("ttsNo").hidden=false;$("ttsPlay").disabled=true}
+else{loadVoices();if("onvoiceschanged" in SY)SY.addEventListener("voiceschanged",loadVoices);setTimeout(loadVoices,800)}
+window.addEventListener("pagehide",function(){if(SY)SY.cancel()});
+
+/* ===== ヘッダー共通 ===== */
+var th=gs("risk-theme");if(!th&&matchMedia("(prefers-color-scheme: dark)").matches)th="dark";if(th)root.setAttribute("data-theme",th);
+function isDark(){var t=root.getAttribute("data-theme");return t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function thLabel(){var dk=isDark();$("thI").textContent=dk?"☀️":"🌙";$("thT").textContent=dk?"ライト":"ダーク";$("abTheme").setAttribute("aria-pressed",dk?"true":"false");$("abTheme").setAttribute("aria-label",dk?"ライト表示に切り替え":"ダーク表示に切り替え");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dk?"#1b1e24":"#0b4f9c")}
+thLabel();
+$("abTheme").onclick=function(){var n=isDark()?"light":"dark";root.setAttribute("data-theme",n);ps("risk-theme",n);thLabel();toast(n==="dark"?"ダーク表示にしました":"ライト表示にしました")};
+var Z={s:.88,m:1,l:1.18};
+function setZ(z){root.style.setProperty("--fs",Z[z]);document.querySelectorAll(".tb-sz button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.z===z?"true":"false")});ps("risk-fs",z)}
+setZ(gs("risk-fs")||"m");
+document.querySelectorAll(".tb-sz button").forEach(function(b){b.onclick=function(){setZ(b.dataset.z);toast("文字の大きさ："+b.textContent)}});
+function setC(on){if(on)root.setAttribute("data-contrast","high");else root.removeAttribute("data-contrast");$("mContrast").setAttribute("aria-pressed",on?"true":"false");ps("risk-ct",on?"1":"0")}
+setC(gs("risk-ct")==="1");
+$("mContrast").onclick=function(){var on=root.getAttribute("data-contrast")!=="high";setC(on);toast(on?"ハイコントラストをオンにしました":"ハイコントラストをオフにしました")};
+$("abReload").onclick=function(){location.reload()};
+$("abLink").onclick=function(){var u=location.href.split("#")[0];if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast("ページのURLをコピーしました")},function(){toast("コピーできませんでした")})};
+$("abShare").onclick=function(){var dd={title:document.title,url:location.href.split("#")[0]};if(navigator.share)navigator.share(dd).catch(function(){});else $("abLink").onclick()};
+var dr=$("drawer"),sc=$("scrim"),mb=$("abMenu"),last;
+function openD(){last=document.activeElement;dr.hidden=false;requestAnimationFrame(function(){dr.classList.add("on");sc.classList.add("on")});mb.setAttribute("aria-expanded","true");setTimeout(function(){$("mnuX").focus()},50)}
+function closeD(){dr.classList.remove("on");sc.classList.remove("on");mb.setAttribute("aria-expanded","false");setTimeout(function(){dr.hidden=true},250);if(last)last.focus()}
+mb.onclick=openD;$("mnuX").onclick=closeD;sc.onclick=closeD;
+dr.addEventListener("keydown",function(e){if(e.key==="Escape"){closeD();return}if(e.key==="Tab"){var f=dr.querySelectorAll("a[href],button"),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+dr.querySelectorAll("a.mi").forEach(function(a){a.addEventListener("click",closeD)});
+$("mNow").onclick=function(){closeD();S.mode="now";S.key="now";render();setTimeout(function(){$("hero").scrollIntoView({behavior:"smooth"})},260)};
+$("totop").onclick=function(){scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+render();
+})();
+
+</script>
+</body>
+</html>

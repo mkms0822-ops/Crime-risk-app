@@ -1,0 +1,17 @@
+{
+  "name": "いまの犯罪リスク（DWA防災情報センター）",
+  "short_name": "犯罪リスク",
+  "description": "いま・これから・場所ごとの犯罪の多さを5段階で表示し、2タップで対策がわかる防犯ツール",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f5",
+  "theme_color": "#0b4f9c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
